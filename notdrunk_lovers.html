@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>(НЕ)П'ЯНІ КОХАНІ — Гаряча гра для пар</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+    body { font-family: 'Inter', system-ui, sans-serif; }
+    .wine-glass { animation: pour 3s infinite alternate; }
+    @keyframes pour { from { transform: rotate(-8deg); } to { transform: rotate(8deg); } }
+
+    /* Адаптивні покращення */
+    @media (max-width: 640px) {
+      .landing-title {
+        font-size: 2.75rem;
+        line-height: 1.05;
+      }
+      .card-text {
+        font-size: 1.5rem;
+        line-height: 1.35;
+      }
+    }
+  </style>
+</head>
+<body class="bg-black text-white min-h-screen overflow-x-hidden">
+  <!-- NAVBAR -->
+  <nav class="bg-black border-b border-red-900 fixed w-full z-50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <i class="fa-solid fa-wine-glass text-3xl text-red-500 wine-glass"></i>
+        <h1 class="text-2xl font-bold tracking-tighter">(НЕ)П'ЯНІ КОХАНІ</h1>
+      </div>
+      <div class="flex items-center gap-8">
+        <div id="remainingHeader" class="hidden flex items-center gap-2 bg-zinc-900 px-4 sm:px-5 py-2 rounded-3xl text-lg font-semibold">
+          <i class="fa-solid fa-wine-glass"></i>
+          <span id="remainingCount">180</span>
+          <span class="text-zinc-400 text-sm">карток</span>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- LANDING -->
+  <div id="landing" class="pt-20 min-h-screen flex items-center">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 grid grid-cols-1 md:grid-cols-2 gap-10 md:gap-12 items-center">
+      <div class="space-y-8 text-center md:text-left">
+        <div class="inline-flex items-center gap-2 bg-red-900/30 text-red-400 px-4 py-2 rounded-full text-sm font-medium mx-auto md:mx-0">
+          <span class="relative flex h-3 w-3">
+            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
+            <span class="relative inline-flex rounded-full h-3 w-3 bg-red-500"></span>
+          </span>
+          18+ ТІЛЬКИ ДЛЯ ПАР
+        </div>
+        <h1 class="landing-title text-5xl sm:text-6xl md:text-7xl font-bold leading-none tracking-tighter"> (НЕ)П'ЯНІ<br>КОХАНІ </h1>
+        <p class="text-xl sm:text-2xl text-red-300">Гаряча алкогольна гра для пар,<br>яка розпалить вогонь за одну ніч 🔥</p>
+        <div class="flex flex-col sm:flex-row gap-4 justify-center md:justify-start">
+          <button onclick="startGameSetup()" 
+                  class="bg-red-600 hover:bg-red-700 text-xl px-8 sm:px-10 py-5 rounded-3xl font-semibold flex items-center justify-center gap-3 transition shadow-lg shadow-red-500/50">
+            <i class="fa-solid fa-play-circle"></i> ПОЧАТИ ГРУ
+          </button>
+          <button onclick="showRules()" 
+                  class="border border-white/50 hover:border-white text-xl px-8 py-5 rounded-3xl font-medium transition">
+            Правила гри
+          </button>
+        </div>
+      </div>
+      <div class="relative flex justify-center">
+        <div class="bg-gradient-to-br from-red-900/20 to-transparent border border-red-500/30 rounded-3xl p-6 sm:p-8 backdrop-blur-xl max-w-[320px] w-full">
+          <div class="aspect-square bg-black rounded-2xl flex items-center justify-center text-[140px] sm:text-[180px] relative">🍷</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- GAME SETUP -->
+  <div id="setupScreen" class="hidden min-h-screen pt-20 bg-black flex items-center">
+    <div class="max-w-2xl mx-auto bg-zinc-900 rounded-3xl p-6 sm:p-8 w-full mx-4">
+      <h2 class="text-3xl font-bold mb-8 text-center">Хто сьогодні грає? ❤️</h2>
+      
+      <div class="space-y-6">
+        <div>
+          <label class="block text-red-400 mb-2">Ім'я першого партнера</label>
+          <input id="player1" type="text" value="Він" 
+                 class="w-full bg-zinc-800 rounded-2xl px-6 py-4 text-xl focus:outline-none focus:ring-2 focus:ring-red-500">
+        </div>
+        <div>
+          <label class="block text-red-400 mb-2">Ім'я другого партнера</label>
+          <input id="player2" type="text" value="Вона" 
+                 class="w-full bg-zinc-800 rounded-2xl px-6 py-4 text-xl focus:outline-none focus:ring-2 focus:ring-red-500">
+        </div>
+
+        <!-- Вибір кількості карток -->
+        <div class="pt-6 border-t border-zinc-700">
+          <h3 class="text-xl font-semibold mb-6 text-center text-red-300">Скільки карток хочете зіграти?</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-8">
+            <!-- Чорні картки -->
+            <div>
+              <div class="flex justify-between items-baseline mb-3">
+                <label class="text-red-400 font-medium">Чорні картки (відповідай або випий)</label>
+                <span id="blackValue" class="text-3xl font-bold text-red-400">90</span>
+              </div>
+              <input type="range" id="blackRange" min="0" max="90" value="90" 
+                     class="w-full accent-red-500">
+              <input id="numBlack" type="number" value="90" min="0" max="90" 
+                     class="w-full mt-2 bg-zinc-800 rounded-2xl px-6 py-3 text-center text-xl focus:outline-none focus:ring-2 focus:ring-red-500">
+            </div>
+
+            <!-- Білі картки -->
+            <div>
+              <div class="flex justify-between items-baseline mb-3">
+                <label class="text-red-400 font-medium">Білі картки (виконай або випий)</label>
+                <span id="whiteValue" class="text-3xl font-bold text-red-400">90</span>
+              </div>
+              <input type="range" id="whiteRange" min="0" max="90" value="90" 
+                     class="w-full accent-red-500">
+              <input id="numWhite" type="number" value="90" min="0" max="90" 
+                     class="w-full mt-2 bg-zinc-800 rounded-2xl px-6 py-3 text-center text-xl focus:outline-none focus:ring-2 focus:ring-red-500">
+            </div>
+          </div>
+          <div class="text-center mt-4 text-zinc-400 text-sm">
+            Загальна кількість карток: <span id="totalCards" class="font-semibold text-white">180</span>
+          </div>
+        </div>
+
+        <button onclick="startActualGame()" 
+                class="w-full mt-8 bg-gradient-to-r from-red-500 to-pink-500 py-6 text-2xl font-bold rounded-3xl hover:scale-105 transition">
+          РОЗПАЛИТИ ВОГОНЬ 🔥
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- GAME SCREEN -->
+  <div id="gameScreen" class="hidden min-h-screen pt-20 bg-black">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6">
+      <div class="flex justify-between items-center mb-6">
+        <div id="currentPlayer" class="px-6 sm:px-8 py-3 bg-red-600 rounded-3xl font-semibold text-2xl flex items-center gap-3"></div>
+      </div>
+      
+      <div class="flex flex-col lg:flex-row gap-8">
+        <!-- ДЕКА -->
+        <div onclick="drawCard()" 
+             class="cursor-pointer w-full lg:w-[28%] h-80 sm:h-96 bg-gradient-to-br from-zinc-800 to-black border-4 border-red-500 rounded-3xl flex flex-col items-center justify-center shadow-2xl hover:scale-105 transition text-center p-6 sm:p-8 flex-shrink-0">
+          <div class="text-6xl sm:text-7xl mb-6">🍷</div>
+          <div class="text-2xl sm:text-3xl font-bold mb-2">ТЯГНИ КАРТКУ</div>
+          <div class="text-red-500 text-7xl sm:text-8xl font-black" id="deckRemaining">180</div>
+          <div class="text-zinc-400 mt-2 text-sm sm:text-base">залишилось у колоді</div>
+        </div>
+
+        <!-- ЗАВДАННЯ -->
+        <div id="cardArea" class="hidden w-full lg:w-[72%] bg-zinc-900 rounded-3xl p-6 sm:p-8 shadow-inner border border-red-500/30 flex flex-col justify-center">
+          <div id="cardType" class="inline-block px-6 sm:px-8 py-2 text-base sm:text-lg font-bold rounded-3xl mb-8"></div>
+          <p id="cardText" class="card-text text-2xl sm:text-3xl leading-tight font-medium text-center"></p>
+         
+          <div class="mt-12 flex flex-col sm:flex-row justify-center gap-4 sm:gap-6">
+            <button onclick="completeCard()" 
+                    class="bg-green-600 hover:bg-green-700 px-8 sm:px-10 py-5 rounded-3xl text-xl font-semibold flex items-center justify-center gap-3 flex-1 sm:flex-none">
+              <i class="fa-solid fa-check"></i> Виконав / Відповів
+            </button>
+            <button onclick="drinkCard()" 
+                    class="bg-red-600 hover:bg-red-700 px-8 sm:px-10 py-5 rounded-3xl text-xl font-semibold flex items-center justify-center gap-3 flex-1 sm:flex-none">
+              <i class="fa-solid fa-wine-glass"></i> Випити
+            </button>
+          </div>
+        </div>
+
+        <!-- Порожній стан -->
+        <div id="emptyState" class="hidden w-full lg:w-[72%] flex flex-col items-center justify-center text-center py-12 sm:py-20">
+          <div class="text-8xl mb-8">🎉</div>
+          <h3 class="text-4xl sm:text-5xl font-bold mb-4">Колода закінчилася!</h3>
+          <p class="text-2xl text-zinc-400 mb-10">Ви розпалили вогонь на максимум 🔥</p>
+          <button onclick="startNewGame()" 
+                  class="bg-red-600 px-12 py-6 rounded-3xl text-2xl font-bold">Грати ще раз</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RULES MODAL -->
+  <div id="rulesModal" onclick="if(event.target===this)hideRules()" 
+       class="hidden fixed inset-0 bg-black/90 z-50 flex items-center justify-center p-4">
+    <div onclick="event.stopImmediatePropagation()" 
+         class="max-w-2xl w-full mx-auto bg-zinc-900 rounded-3xl p-6 sm:p-8 max-h-[90vh] overflow-auto">
+      <h2 class="text-4xl font-bold mb-8 flex items-center gap-4"><i class="fa-solid fa-book"></i> Правила гри</h2>
+      <div class="space-y-6 text-lg">
+        <div class="flex gap-4"><div class="w-8 h-8 bg-black rounded-2xl flex items-center justify-center flex-shrink-0">1</div><div>Організуйте затишну атмосферу (свічки, вино, приглушене світло)</div></div>
+        <div class="flex gap-4"><div class="w-8 h-8 bg-black rounded-2xl flex items-center justify-center flex-shrink-0">2</div><div>Вводьте імена та по черзі тягніть картки</div></div>
+        <div class="flex gap-4"><div class="w-8 h-8 bg-red-600 rounded-2xl flex items-center justify-center flex-shrink-0">ЧОРНІ</div><div><strong>Відповідай або випий</strong> — відверті запитання</div></div>
+        <div class="flex gap-4"><div class="w-8 h-8 bg-white text-black rounded-2xl flex items-center justify-center flex-shrink-0">БІЛІ</div><div><strong>Виконай або випий</strong> — гарячі завдання</div></div>
+      </div>
+      <button onclick="hideRules()" 
+              class="mt-10 w-full py-4 bg-red-600 rounded-3xl text-xl font-semibold">Зрозуміло, граємо!</button>
+    </div>
+  </div>
+
+  <script>
+    // === ПОВНИЙ НАБІР 180 КАРТОК ===
+    const blackCards = [
+      {id:1, text:"Яка частина мого тіла тебе найбільше збуджує?"},{id:2, text:"Яка твоя найсміливіша сексуальна фантазія, яку ти ще не розповідав(-ла)?"},
+      {id:3, text:"Яка поза тобі подобається найбільше і чому?"},{id:4, text:"Що ти хочеш, щоб я робив(-ла) тобі язиком?"},
+      {id:5, text:"Яке найгарячіше місце, де ти займався(-лась) сексом?"},{id:6, text:"Чи пробував(-ла) ти колись рольові ігри? Яку роль хочеш спробувати зі мною?"},
+      {id:7, text:"Що ти хочеш зробити зі мною прямо зараз?"},{id:8, text:"Яка твоя улюблена прелюдія?"},
+      {id:9, text:"Чи подобається тобі, коли я говорю брудно під час сексу?"},{id:10, text:"Яке твоє найсильніше ерогенне місце?"},
+      {id:11, text:"Хотів(-ла) би ти зайнятися сексом у громадному місці?"},{id:12, text:"Що тебе найбільше збуджує в мені голосом?"},
+      {id:13, text:"Яку частину мого тіла ти хочеш покусати?"},{id:14, text:"Чи подобається тобі дивитися порно разом?"},
+      {id:15, text:"Яка фантазія з трьома учасниками тебе збуджує (якщо є)?"},{id:16, text:"Що ти хочеш, щоб я носив(-ла) в ліжку?"},
+      {id:17, text:"Який секс тобі подобається більше — ніжний чи грубий?"},{id:18, text:"Розкажи про свій найсильніший оргазм."},
+      {id:19, text:"Хотів(-ла) би ти зайнятися сексом зі мною в душі?"},{id:20, text:"Яке твоє найгарячіше спогад про нас?"},
+      {id:21, text:"Чи подобається тобі, коли я командую в ліжку?"},{id:22, text:"Що ти робиш, коли дуже збуджений(-на), але мене немає поруч?"},
+      {id:23, text:"Яка іграшка тебе цікавить?"},{id:24, text:"Хочеш спробувати анальний секс (або продовжити)?"},
+      {id:25, text:"Яке твоє улюблене слово, коли я стогну?"},{id:26, text:"Чи подобається тобі зв’язувати мене (або бути зв’язаним)?"},
+      {id:27, text:"Що ти хочеш зробити зі мною язиком по всьому тілу?"},{id:28, text:"Яка рольова гра тебе найбільше заводить?"},
+      {id:29, text:"Хотів(-ла) би ти знімати нас на відео?"},{id:30, text:"Де ти хочеш кінчити наступного разу?"},
+      {id:31, text:"Яка твоя найбрудніша фантазія?"},{id:32, text:"Чи подобається тобі, коли я роблю тобі мінет/куні?"},
+      {id:33, text:"Що ти хочеш, щоб я робив(-ла) пальцями?"},{id:34, text:"Яке найдовше ти міг(-ла) витримати без оргазму?"},
+      {id:35, text:"Хочеш зайнятися сексом у машині?"},{id:36, text:"Яка частина сексу тобі подобається найбільше?"},
+      {id:37, text:"Чи пробував(-ла) ти колись BDSM-елементи?"},{id:38, text:"Що ти хочеш, щоб я сказав(-ла) тобі перед оргазмом?"},
+      {id:39, text:"Де ти хочеш мене полизати прямо зараз?"},{id:40, text:"Який секс тобі запам’ятався найбільше в житті?"},
+      {id:41, text:"Хочеш спробувати секс з зав’язаними очима?"},{id:42, text:"Що тебе найбільше збуджує в моїй зовнішності?"},
+      {id:43, text:"Яка твоя улюблена позиція для оральних пестощів?"},{id:44, text:"Чи подобається тобі, коли я шлепаю тебе?"},
+      {id:45, text:"Що ти хочеш зробити зі мною на кухні?"},{id:46, text:"Який фетиш ти приховуєш?"},
+      {id:47, text:"Хочеш зайнятися сексом біля вікна з видом на місто?"},{id:48, text:"Яке твоє найсміливіше бажання на цю ніч?"},
+      {id:49, text:"Чи подобається тобі, коли я повністю контролюю процес?"},{id:50, text:"Що ти робиш, щоб швидко збудитися?"},
+      {id:51, text:"Яка температура (гаряче/холодне) тебе заводить під час сексу?"},{id:52, text:"Хочеш спробувати тантричний секс?"},
+      {id:53, text:"Яке слово або фраза тебе миттєво збуджує?"},{id:54, text:"Чи подобається тобі публічний флірт зі мною?"},
+      {id:55, text:"Що ти хочеш, щоб я зробив(-ла) тобі масажем?"},{id:56, text:"Яка твоя фантазія про одяг?"},
+      {id:57, text:"Хочеш зайнятися сексом у лісі чи на природі?"},{id:58, text:"Що ти ніколи не пробував(-ла), але дуже хочеш?"},
+      {id:59, text:"Який комплімент під час сексу тебе найбільше заводить?"},{id:60, text:"Чи подобається тобі, коли я кінчаю першим(-ою)?"},
+      {id:61, text:"Яке твоє улюблене місце для поцілунків, крім губ?"},{id:62, text:"Хочеш спробувати гру з льодом і воском?"},
+      {id:63, text:"Що ти думаєш про секс утрьох (фантазія)?"},{id:64, text:"Яка твоя найсильніша ерогенна зона, про яку я ще не знаю?"},
+      {id:65, text:"Хочеш, щоб я домінував(-ла) сьогодні повністю?"},{id:66, text:"Що тебе найбільше збуджує в порно?"},
+      {id:67, text:"Який запах на мені тебе заводить?"},{id:68, text:"Чи подобається тобі, коли я тебе дражню довго?"},
+      {id:69, text:"Що ти хочеш зробити зі мною вранці після пробудження?"},{id:70, text:"Яка твоя фантазія про костюми?"},
+      {id:71, text:"Хочеш зайнятися сексом під дощем?"},{id:72, text:"Що ти робиш, коли хочеш мене дуже сильно?"},
+      {id:73, text:"Яке твоє найгарячіше бажання, яке ти ще не озвучував(-ла)?"},{id:74, text:"Чи подобається тобі, коли я говорю тобі «хороший хлопчик / хороша дівчинка»?"},
+      {id:75, text:"Що ти хочеш спробувати з їжею в ліжку?"},{id:76, text:"Яка твоя улюблена швидкість сексу?"},
+      {id:77, text:"Хочеш спробувати секс стоячи?"},{id:78, text:"Що тебе найбільше розслаблює перед сексом?"},
+      {id:79, text:"Яка твоя фантазія про масаж?"},{id:80, text:"Чи подобається тобі, коли я тебе ревную?"},
+      {id:81, text:"Що ти хочеш зробити зі мною в душі?"},{id:82, text:"Яке твоє найсміливіше бажання на цей тиждень?"},
+      {id:83, text:"Хочеш пограти в гру «правда або дія» тільки для сексу?"},{id:84, text:"Що ти думаєш про легкий біль під час сексу?"},
+      {id:85, text:"Яка частина твого тіла хоче моєї уваги прямо зараз?"},{id:86, text:"Хочеш зайнятися сексом перед дзеркалом?"},
+      {id:87, text:"Що тебе заводить у моїй поведінці?"},{id:88, text:"Яка твоя найгарячіша мрія про нас на відпустці?"},
+      {id:89, text:"Чи готов(-а) ти виконати будь-яке моє бажання сьогодні?"},{id:90, text:"Що ти хочеш, щоб я запам’ятав(-ла) про твої бажання назавжди?"}
+    ];
+
+    const whiteCards = [
+      {id:1, text:"Зроби мені повільний чуттєвий поцілунок по всьому тілу (від шиї до колін)."},{id:2, text:"Зніми з мене одну річ ртом."},
+      {id:3, text:"Зроби мені еротичний масаж спини 2 хвилини."},{id:4, text:"Стань на коліна і поцілуй мене нижче пупка."},
+      {id:5, text:"Зроби мені куні/мінет 60 секунд."},{id:6, text:"Потанцюй для мене повільний стриптиз (30 сек)."},
+      {id:7, text:"Зав’яжи мені очі і поцілуй у 5 різних місць."},{id:8, text:"Шепни мені на вухо найбрудніше, що хочеш зробити."},
+      {id:9, text:"Зроби мені соски/груди приємно язиком."},{id:10, text:"Покусай мене ніжно за вухо і шию."},
+      {id:11, text:"Зроби мені масаж внутрішньої сторони стегон."},{id:12, text:"Поцілуй мене так, ніби це останній поцілунок у житті."},
+      {id:13, text:"Зніми всю мою білизну тільки руками."},{id:14, text:"Зроби мені «доріжку» поцілунків від шиї донизу."},
+      {id:15, text:"Сядь мені на обличчя (або я тобі) на 30 секунд."},{id:16, text:"Зроби мені комплімент кожній частині тіла, яку цілуєш."},
+      {id:17, text:"Потримай мене за горло ніжно під час поцілунку."},{id:18, text:"Зроби мені hickey в улюбленому місці."},
+      {id:19, text:"Виконай будь-яке моє бажання протягом 3 хвилин."},{id:20, text:"Зроби мені легкий шлеп по сідницях."},
+      {id:21, text:"Поцілуй мене в рот, поки я тримаю твоє волосся."},{id:22, text:"Зроби мені еротичний масаж стоп."},
+      {id:23, text:"Поклади мене на спину і повільно роздягни."},{id:24, text:"Зроби мені «французький поцілунок» в інтимній зоні."},
+      {id:25, text:"Потри мене між ніг рукою 1 хвилину."},{id:26, text:"Зроби мені 10 поцілунків у поперек."},
+      {id:27, text:"Стань раком і подивися на мене."},{id:28, text:"Зроби мені приємно пальцями 90 секунд."},
+      {id:29, text:"Поцілуй кожен сантиметр моїх грудей."},{id:30, text:"Зніми з себе все, крім однієї речі на вибір."},
+      {id:31, text:"Зроби мені «повітряний поцілунок» по всьому тілу."},{id:32, text:"Сядь на мене верхи і повільно рухайся 1 хвилину."},
+      {id:33, text:"Зроби мені легкий bite на сідницях."},{id:34, text:"Пошепчи мені брудні слова українською."},
+      {id:35, text:"Зроби мені масаж ягодиць."},{id:36, text:"Залиш слід від помади на моєму тілі."},
+      {id:37, text:"Виконай рольову гру «начальник і підлеглий» 2 хвилини."},{id:38, text:"Зроби мені куні/мінет з льодом у роті."},
+      {id:39, text:"Потримай мене за руки над головою і цілуй."},{id:40, text:"Зроби мені приємно язиком між сідниць."},
+      {id:41, text:"Стриптиз тільки руками по моєму тілу."},{id:42, text:"Зроби мені 69 позицію на 60 секунд."},
+      {id:43, text:"Поцілуй мене повільно і глибоко 30 секунд."},{id:44, text:"Зроби мені «дражнення» язиком по клітору/головці."},
+      {id:45, text:"Сядь мені на коліна і тримайся за шию."},{id:46, text:"Зроби мені еротичний масаж грудей."},
+      {id:47, text:"Виконай будь-яке завдання з попередньої карти."},{id:48, text:"Зроби мені приємно пальцями ззаду."},
+      {id:49, text:"Поцілуй мене в губи, поки твоя рука між моїх ніг."},{id:50, text:"Зніми з мене все зубами."},
+      {id:51, text:"Зроби мені «танець на мені» (лапданс)."},{id:52, text:"Залиш 5 поцілунків на сідницях."},
+      {id:53, text:"Виконай фантазію, яку я зараз назву."},{id:54, text:"Зроби мені приємно вушком вушка."},
+      {id:55, text:"Поклади мене на стіл і цілуй знизу вгору."},{id:56, text:"Зроби мені легкий spanking."},
+      {id:57, text:"Поцілуй мене так, щоб я захотів(-ла) тебе ще сильніше."},{id:58, text:"Зроби мені масаж простати / точки G."},
+      {id:59, text:"Виконай роль «покірного(-ої)» 3 хвилини."},{id:60, text:"Зроби мені «холодний» і «гарячий» поцілунок по черзі."},
+      {id:61, text:"Сядь зверху і повільно рухай стегнами."},{id:62, text:"Зроби мені комплімент під час оральних пестощів."},
+      {id:63, text:"Залиш слід від зубів на моєму тілі."},{id:64, text:"Зроби мені приємно рукою і язиком одночасно."},
+      {id:65, text:"Виконай будь-яке завдання з чорної картки."},{id:66, text:"Зроби мені повільний стриптиз на колінах."},
+      {id:67, text:"Поцілуй мене в усі ерогенні зони, які знаєш."},{id:68, text:"Зроби мені «edging» (затримку оргазму) 2 хвилини."},
+      {id:69, text:"Ляж на мене зверху і цілуй повільно."},{id:70, text:"Зроби мені приємно сосками по всьому тілу."},
+      {id:71, text:"Виконай фантазію «лікар і пацієнт»."},{id:72, text:"Зроби мені масаж з олією (або лосьйоном)."},
+      {id:73, text:"Залиш свій запах на мені."},{id:74, text:"Зроби мені 10 поцілунків у внутрішню сторону стегон."},
+      {id:75, text:"Сядь на мене і рухайся, поки я тримаю тебе за стегна."},{id:76, text:"Зроби мені приємно язиком по вухах і шиї."},
+      {id:77, text:"Виконай роль «домінант(-ки)» 3 хвилини."},{id:78, text:"Зроби мені «сюрприз» язиком."},
+      {id:79, text:"Поцілуй мене так, щоб я стогнав(-ла)."},{id:80, text:"Зроби мені повний body worship (поклоніння тілу)."},
+      {id:81, text:"Зніми з мене все за 20 секунд."},{id:82, text:"Зроби мені приємно під час поцілунку рукою."},
+      {id:83, text:"Виконай будь-яке сексуальне бажання, яке я скажу."},{id:84, text:"Зроби мені «гарячий» поцілунок по всьому тілу."},
+      {id:85, text:"Ляж раком і дай мені себе погладити."},{id:86, text:"Зроби мені приємно диханням і язиком."},
+      {id:87, text:"Виконай фантазію «чужинці в барі»."},{id:88, text:"Залиш на мені свій слід (hickey або поцілунок)."},
+      {id:89, text:"Зроби мені оргазм руками або язиком (якщо хочеш)."},{id:90, text:"Просто кохай мене так, як тільки ти вмієш ❤️"}
+    ];
+
+    let deck = [];
+    let currentPlayerIndex = 0;
+    let players = ["Він", "Вона"];
+
+    function shuffle(array) {
+      return array.sort(() => Math.random() - 0.5);
+    }
+
+    function initDeck(numBlack = 90, numWhite = 90) {
+      deck = [];
+      const selectedBlack = shuffle([...blackCards]).slice(0, Math.min(numBlack, blackCards.length));
+      selectedBlack.forEach(c => deck.push({...c, type: 'black'}));
+      const selectedWhite = shuffle([...whiteCards]).slice(0, Math.min(numWhite, whiteCards.length));
+      selectedWhite.forEach(c => deck.push({...c, type: 'white'}));
+      deck = shuffle(deck);
+    }
+
+    function updateRemaining() {
+      const count = deck.length;
+      document.getElementById('remainingCount').textContent = count;
+      document.getElementById('deckRemaining').textContent = count;
+    }
+
+    function resetGame() {
+      deck = [];
+      currentPlayerIndex = 0;
+      players = ["Він", "Вона"];
+      document.getElementById('cardArea').classList.add('hidden');
+      document.getElementById('emptyState').classList.add('hidden');
+      document.getElementById('gameScreen').classList.add('hidden');
+      document.getElementById('setupScreen').classList.add('hidden');
+      document.getElementById('landing').classList.remove('hidden');
+      document.getElementById('remainingHeader').classList.add('hidden');
+    }
+
+    function startGameSetup() {
+      document.getElementById('landing').classList.add('hidden');
+      document.getElementById('setupScreen').classList.remove('hidden');
+      setupCardSelectors();
+    }
+
+    function setupCardSelectors() {
+      const blackRange = document.getElementById('blackRange');
+      const blackNum = document.getElementById('numBlack');
+      const whiteRange = document.getElementById('whiteRange');
+      const whiteNum = document.getElementById('numWhite');
+      const totalEl = document.getElementById('totalCards');
+      const blackValue = document.getElementById('blackValue');
+      const whiteValue = document.getElementById('whiteValue');
+
+      function updateTotal() {
+        const total = parseInt(blackNum.value) + parseInt(whiteNum.value);
+        totalEl.textContent = total;
+      }
+
+      blackRange.addEventListener('input', () => { blackNum.value = blackRange.value; blackValue.textContent = blackRange.value; updateTotal(); });
+      blackNum.addEventListener('input', () => {
+        let val = Math.max(0, Math.min(90, parseInt(blackNum.value) || 0));
+        blackNum.value = val; blackRange.value = val; blackValue.textContent = val; updateTotal();
+      });
+      whiteRange.addEventListener('input', () => { whiteNum.value = whiteRange.value; whiteValue.textContent = whiteRange.value; updateTotal(); });
+      whiteNum.addEventListener('input', () => {
+        let val = Math.max(0, Math.min(90, parseInt(whiteNum.value) || 0));
+        whiteNum.value = val; whiteRange.value = val; whiteValue.textContent = val; updateTotal();
+      });
+      updateTotal();
+    }
+
+    function startActualGame() {
+      players[0] = document.getElementById('player1').value.trim() || "Партнер 1";
+      players[1] = document.getElementById('player2').value.trim() || "Партнер 2";
+
+      const numBlack = parseInt(document.getElementById('numBlack').value) || 90;
+      const numWhite = parseInt(document.getElementById('numWhite').value) || 90;
+
+      document.getElementById('setupScreen').classList.add('hidden');
+      document.getElementById('gameScreen').classList.remove('hidden');
+      
+      initDeck(numBlack, numWhite);
+      currentPlayerIndex = 0;
+      updatePlayer();
+      updateRemaining();
+      document.getElementById('remainingHeader').classList.remove('hidden');
+      document.getElementById('cardArea').classList.add('hidden');
+      document.getElementById('emptyState').classList.add('hidden');
+    }
+
+    function updatePlayer() {
+      const el = document.getElementById('currentPlayer');
+      el.innerHTML = `${players[currentPlayerIndex]} <span class="text-xl">хід</span>`;
+      el.style.backgroundColor = currentPlayerIndex === 0 ? '#b91c1c' : '#831843';
+    }
+
+    function drawCard() {
+      if (deck.length === 0) {
+        document.getElementById('cardArea').classList.add('hidden');
+        document.getElementById('emptyState').classList.remove('hidden');
+        return;
+      }
+      
+      const card = deck.pop();
+      updateRemaining();
+      
+      const area = document.getElementById('cardArea');
+      area.classList.remove('hidden');
+      
+      const typeEl = document.getElementById('cardType');
+      if (card.type === 'black') {
+        typeEl.textContent = 'ЧОРНА — Відповідай або випий';
+        typeEl.className = 'inline-block px-6 sm:px-8 py-2 text-base sm:text-lg font-bold rounded-3xl mb-8 bg-black border-2 border-red-500 text-red-400';
+      } else {
+        typeEl.textContent = 'БІЛА — Виконай або випий';
+        typeEl.className = 'inline-block px-6 sm:px-8 py-2 text-base sm:text-lg font-bold rounded-3xl mb-8 bg-white text-black';
+      }
+      
+      document.getElementById('cardText').innerHTML = `<strong>${card.text}</strong>`;
+    }
+
+    function completeCard() {
+      nextTurn();
+    }
+
+    function drinkCard() {
+      alert("🥃 Випили! 🔥 Продовжуємо...");
+      nextTurn();
+    }
+
+    function nextTurn() {
+      document.getElementById('cardArea').classList.add('hidden');
+      currentPlayerIndex = (currentPlayerIndex + 1) % 2;
+      updatePlayer();
+    }
+
+    function startNewGame() {
+      resetGame();
+    }
+
+    function showRules() {
+      document.getElementById('rulesModal').classList.remove('hidden');
+    }
+
+    function hideRules() {
+      document.getElementById('rulesModal').classList.add('hidden');
+    }
+
+    console.log("%c(НЕ)П'ЯНІ КОХАНІ — повністю адаптивна версія завантажена 🔥", "color:#e11d48; font-size:20px; font-weight:bold");
+  </script>
+</body>
+</html>

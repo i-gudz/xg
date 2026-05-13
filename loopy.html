@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LOOPY — Секс-гра для двох 🔥</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@700&display=swap');
+        
+        :root {
+            --neon-pink: #ff00cc;
+            --neon-purple: #cc00ff;
+            --neon-cyan: #00ffff;
+        }
+        
+        * { transition-property: all; transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1); }
+        
+        body {
+            font-family: 'Inter', system_ui, sans-serif;
+            background: radial-gradient(circle at 50% 30%, #1a0022 0%, #0a000f 40%, #000000 80%);
+            overflow-x: hidden;
+        }
+        
+        .logo-font { font-family: 'Playfair Display', sans-serif; }
+        
+        .neon-glow {
+            text-shadow: 
+                0 0 10px var(--neon-pink),
+                0 0 20px var(--neon-pink),
+                0 0 40px var(--neon-purple),
+                0 0 60px var(--neon-cyan);
+        }
+        
+        .glass {
+            background: rgba(255,255,255,0.06);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255,255,255,0.15);
+        }
+        
+        .wheel-container {
+            filter: drop-shadow(0 0 60px rgba(255, 0, 204, 0.6));
+        }
+        
+        .card {
+            transition: all 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        
+        .card-reveal {
+            animation: cardPop 0.6s cubic-bezier(0.68, -0.55, 0.27, 1.55) forwards;
+        }
+        
+        @keyframes cardPop {
+            0% { transform: scale(0.8) rotate(-8deg); opacity: 0; }
+            100% { transform: scale(1) rotate(0deg); opacity: 1; }
+        }
+        
+        .neon-border {
+            box-shadow: 
+                0 0 15px var(--neon-pink),
+                0 0 30px var(--neon-purple);
+        }
+
+        /* Адаптивність для колеса */
+        @media (max-width: 640px) {
+            .wheel-container {
+                filter: drop-shadow(0 0 40px rgba(255, 0, 204, 0.5));
+            }
+            #card-text {
+                font-size: 1.75rem;
+                line-height: 1.3;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .nav-player-section {
+                font-size: 1rem;
+            }
+        }
+    </style>
+</head>
+<body class="text-white min-h-screen flex flex-col">
+    <!-- MINIMAL NAVBAR – адаптивний -->
+    <nav class="bg-black/70 backdrop-blur-xl border-b border-white/10 sticky top-0 z-50">
+        <div class="max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex items-center justify-between">
+            <!-- Logo -->
+            <div class="flex items-center gap-2 sm:gap-3">
+                <div class="w-9 h-9 sm:w-11 sm:h-11 bg-gradient-to-br from-pink-500 via-purple-500 to-cyan-400 rounded-3xl flex items-center justify-center text-3xl sm:text-4xl shadow-2xl neon-border">🔥</div>
+                <h1 class="logo-font text-4xl sm:text-5xl tracking-tighter neon-glow">LOOPY</h1>
+                <span class="px-3 py-0.5 text-[10px] sm:text-xs font-bold bg-gradient-to-r from-pink-500 to-purple-600 rounded-3xl">18+</span>
+            </div>
+            
+            <!-- Гравці -->
+            <div onclick="editPlayers()" class="nav-player-section flex items-center gap-3 sm:gap-4 cursor-pointer">
+                <div class="flex items-center">
+                    <div class="w-8 h-8 sm:w-9 sm:h-9 bg-blue-500 rounded-2xl flex items-center justify-center text-2xl">👨</div>
+                    <div id="player1-name" class="ml-2 sm:ml-3 font-semibold text-lg sm:text-xl">Олександр</div>
+                </div>
+                <div class="text-pink-400 text-2xl sm:text-3xl font-light">VS</div>
+                <div class="flex items-center">
+                    <div id="player2-name" class="mr-2 sm:mr-3 font-semibold text-lg sm:text-xl">Анна</div>
+                    <div class="w-8 h-8 sm:w-9 sm:h-9 bg-pink-500 rounded-2xl flex items-center justify-center text-2xl">👩</div>
+                </div>
+            </div>
+            
+            <!-- Кнопки -->
+            <div class="flex items-center gap-3 sm:gap-6">
+                <button onclick="spinWheel()" 
+                        class="px-6 sm:px-8 lg:px-10 py-4 sm:py-5 bg-gradient-to-r from-yellow-300 via-orange-400 to-pink-500 hover:brightness-110 text-black font-bold text-xl sm:text-2xl rounded-3xl flex items-center gap-3 shadow-2xl neon-border">
+                    <i class="fas fa-sync-alt animate-spin"></i>
+                    <span class="hidden sm:inline">КРУТИТИ</span>
+                    <span class="sm:hidden">КОЛЕСО</span>
+                </button>
+                
+                <button onclick="showRules()" class="text-white/70 hover:text-white flex items-center gap-2 text-sm uppercase tracking-widest">
+                    <i class="fas fa-book-open"></i>
+                    <span class="hidden sm:inline">ПРАВИЛА</span>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="flex-1 flex flex-col max-w-screen-2xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-6">
+        <!-- WHEEL + CARD AREA – вертикально на мобільних -->
+        <div class="flex flex-col lg:flex-row gap-8 lg:gap-12 items-center justify-center flex-1">
+            
+            <!-- WHEEL – повністю responsive -->
+            <div class="wheel-container relative w-full max-w-[340px] sm:max-w-[400px] lg:max-w-[520px] mx-auto lg:mx-0">
+                <canvas id="wheel" width="520" height="520" class="w-full h-auto rounded-full border-8 border-white/20 shadow-2xl"></canvas>
+                <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-20 h-20 sm:w-24 sm:h-24 bg-black rounded-full border-8 border-white/30 flex items-center justify-center text-5xl sm:text-6xl z-10 shadow-inner">🎰</div>
+                <!-- Arrow -->
+                <div class="absolute -top-3 sm:-top-4 left-1/2 -translate-x-1/2 w-0 h-0 border-l-[22px] sm:border-l-[30px] border-l-transparent border-r-[22px] sm:border-r-[30px] border-r-transparent border-b-[50px] sm:border-b-[70px] border-b-red-500 z-20 rotate-180 shadow-2xl"></div>
+            </div>
+
+            <!-- CURRENT CARD -->
+            <div class="flex-1 max-w-2xl w-full">
+                <div id="card-area" class="glass rounded-3xl p-6 sm:p-8 lg:p-10 min-h-[380px] sm:min-h-[420px] flex flex-col items-center justify-center text-center relative neon-border">
+                    
+                    <!-- Placeholder -->
+                    <div id="card-placeholder" class="text-center">
+                        <div class="text-7xl sm:text-8xl mb-6 sm:mb-8 opacity-20">🎟️</div>
+                        <p class="text-2xl sm:text-3xl text-white/40 font-light">Крути колесо,<br>щоб отримати завдання 🔥</p>
+                    </div>
+                    
+                    <!-- Active Card -->
+                    <div id="active-card" class="hidden w-full card-reveal">
+                        <div class="flex justify-between mb-6 sm:mb-8">
+                            <div id="card-level-badge" class="uppercase font-bold text-sm px-6 sm:px-8 py-2 sm:py-3 rounded-3xl text-black"></div>
+                            <button onclick="skipCard()" class="text-3xl sm:text-4xl text-white/30 hover:text-white">✕</button>
+                        </div>
+                        
+                        <div id="card-text" class="text-3xl sm:text-4xl leading-tight font-medium min-h-[200px] sm:min-h-[240px] flex items-center px-2 sm:px-4"></div>
+                        
+                        <div class="mt-auto flex items-center justify-between pt-6 sm:pt-8 border-t border-white/10 text-sm">
+                            <div class="flex items-center gap-3">
+                                <i class="fas fa-clock text-xl sm:text-2xl"></i>
+                                <span id="card-timer" class="text-xl sm:text-2xl font-mono">90 сек</span>
+                            </div>
+                            <button onclick="completeTask()" 
+                                    class="px-8 sm:px-12 py-4 sm:py-6 text-xl sm:text-2xl font-semibold bg-gradient-to-r from-green-400 to-emerald-500 hover:from-green-500 hover:to-emerald-600 rounded-3xl flex items-center gap-3 text-black">
+                                <i class="fas fa-check-circle"></i>
+                                ВИКОНАНО
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- DECKS STATUS – 2 колонки на мобільних -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 mt-8 max-w-5xl mx-auto">
+            <div class="glass rounded-3xl p-5 text-center cursor-pointer hover:scale-105 active:scale-95" onclick="drawFromLevel(0)">
+                <div class="text-yellow-400 text-3xl">🗣️</div>
+                <div class="font-bold text-xl">РОЗМОВИ</div>
+                <div id="deck-0" class="text-5xl sm:text-6xl font-mono text-yellow-400">50</div>
+            </div>
+            <div class="glass rounded-3xl p-5 text-center cursor-pointer hover:scale-105 active:scale-95" onclick="drawFromLevel(1)">
+                <div class="text-lime-400 text-3xl">🤲</div>
+                <div class="font-bold text-xl">ЛАСКИ</div>
+                <div id="deck-1" class="text-5xl sm:text-6xl font-mono text-lime-400">50</div>
+            </div>
+            <div class="glass rounded-3xl p-5 text-center cursor-pointer hover:scale-105 active:scale-95" onclick="drawFromLevel(2)">
+                <div class="text-orange-400 text-3xl">🔥</div>
+                <div class="font-bold text-xl">ПРЕЛЮДІЯ</div>
+                <div id="deck-2" class="text-5xl sm:text-6xl font-mono text-orange-400">50</div>
+            </div>
+            <div class="glass rounded-3xl p-5 text-center cursor-pointer hover:scale-105 active:scale-95" onclick="drawFromLevel(3)">
+                <div class="text-red-400 text-3xl">😈</div>
+                <div class="font-bold text-xl">СЕКС</div>
+                <div id="deck-3" class="text-5xl sm:text-6xl font-mono text-red-400">50</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- FOOTER BAR -->
+    <div class="bg-black/80 backdrop-blur-xl border-t border-white/10 py-4 px-4 sm:px-8 flex justify-between items-center text-sm">
+        <div onclick="endGame()" class="cursor-pointer flex items-center gap-2 hover:text-red-400">
+            <i class="fas fa-power-off"></i> 
+            <span class="hidden sm:inline">ЗАВЕРШИТИ ГРУ</span>
+        </div>
+        <div class="font-mono text-xs text-white/40">РАУНД <span id="round-counter" class="text-2xl text-white">1</span></div>
+        <div onclick="toggleSound()" id="sound-btn" class="cursor-pointer text-3xl">🔊</div>
+    </div>
+
+    <!-- RULES MODAL – адаптивний -->
+    <div onclick="if(event.target.id==='rules-modal')hideRules()" id="rules-modal" class="hidden fixed inset-0 bg-black/90 z-[9999] flex items-center justify-center p-4">
+        <div onclick="event.stopImmediatePropagation()" class="glass max-w-lg w-full rounded-3xl p-6 sm:p-10 text-center">
+            <h2 class="text-4xl sm:text-5xl font-bold mb-6 neon-glow">Як грати в LOOPY</h2>
+            <div class="space-y-6 text-left text-base sm:text-lg">
+                <p><strong>1.</strong> Крути колесо</p>
+                <p><strong>2.</strong> Виконуй завдання з витягнутої картки</p>
+                <p><strong>3.</strong> Передавай хід партнеру</p>
+                <p class="text-sm text-white/60">4 рівні відвертості • 200 карток • Тільки для вас удвох</p>
+            </div>
+            <button onclick="hideRules()" class="mt-10 w-full py-5 sm:py-6 bg-gradient-to-r from-pink-500 to-purple-600 text-xl sm:text-2xl font-bold rounded-3xl">ЗРОЗУМІЛО, ПОЇХАЛИ!</button>
+        </div>
+    </div>
+
+    <!-- PLAYER NAMES MODAL – адаптивний -->
+    <div onclick="if(event.target.id==='player-modal')hidePlayerModal()" id="player-modal" class="hidden fixed inset-0 bg-black/80 z-[10000] flex items-center justify-center p-4">
+        <div onclick="event.stopImmediatePropagation()" class="glass w-full max-w-md rounded-3xl p-6 sm:p-8">
+            <h3 class="text-3xl font-bold mb-8 text-center">Хто грає?</h3>
+            <div class="space-y-6">
+                <div>
+                    <label class="block text-blue-400 text-sm mb-2">ВІН</label>
+                    <input id="input-player1" value="Олександр" class="w-full bg-white/10 border border-white/30 rounded-2xl px-6 py-5 text-2xl">
+                </div>
+                <div>
+                    <label class="block text-pink-400 text-sm mb-2">ВОНА</label>
+                    <input id="input-player2" value="Анна" class="w-full bg-white/10 border border-white/30 rounded-2xl px-6 py-5 text-2xl">
+                </div>
+                <button onclick="savePlayers()" class="w-full py-6 text-2xl font-bold bg-gradient-to-r from-pink-500 to-purple-600 rounded-3xl">ЗБЕРЕГТИ</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // === 200 КАРТОК ===
+        const cards = {
+            0: ["Розкажи, в якій частині тіла партнера тобі найбільше подобається його запах.","Яка твоя найсміливіша фантазія, яку ще не втілювали?","Що ти хочеш, щоб я робив тобі язиком прямо зараз?","Яка частина твого тіла найбільше збуджується від поцілунків?","Розкажи про свій перший сексуальний досвід (деталі, які хочеш).","Яка поза з порно тобі найбільше подобається?","Що мене в тобі найбільше заводить?","Яке твоє улюблене слово, коли ти збуджений/збуджена?","Розкажи, як ти мастурбуєш, коли мене немає.","Яке місце на твоєму тілі найчутливіше до легких доторків?","Хотів би ти зайнятися сексом у громадному місці? Де саме?","Який комплімент від мене тебе найбільше збуджує?","Розкажи свій найгарячіший сон за останнім часом.","Що ти хочеш зробити зі мною язиком найближчі 5 хвилин?","Яка твоя улюблена еротична гра до LOOPY?","Розкажи, як ти уявляєш наш ідеальний сексуальний вечір.","Яка частина мого тіла тобі подобається найбільше?","Хочеш, щоб я описав, що зроблю з тобою пізніше?","Який запах мене на тобі тебе заводить?","Розкажи, що ти відчуваєш, коли я входжу в тебе.","Яка твоя найсміливіша мрія про секс утрьох?","Що ти хочеш почути від мене під час сексу?","Яке твоє улюблене порно-слово?","Розкажи, як ти себе торкаєш, коли думаєш про мене.","Яке місце у квартирі ти мріяв зайнятися сексом?","Що мене робить найсексуальнішим у твоїх очах?","Яка фантазія про рольову гру тобі подобається?","Розкажи свій найсильніший оргазм.","Що ти хочеш, щоб я зробив тобі руками зараз?","Яке твоє улюблене місце для поцілунків на моєму тілі?","Хочеш, щоб я розповів тобі еротичну історію?","Яка частина сексу тобі подобається найбільше?","Розкажи, що тебе заводить у моїй поведінці.","Яке слово ти кричиш, коли тобі дуже добре?","Хотів би ти записати наше інтимне відео?","Яка твоя улюблена прелюдія?","Розкажи, як ти уявляєш секс на пляжі.","Що я роблю, коли тебе це найбільше збуджує?","Яка твоя таємна фантазія про BDSM?","Розкажи, що ти хочеш спробувати найближчим часом.","Яке твоє улюблене місце для сексу поза спальнею?","Що ти відчуваєш, коли я тебе кусаю?","Хочеш грати в гру «правда або дія» після цієї картки?","Яка музика тебе найкраще заводить у ліжку?","Розкажи свій найгарячіший поцілунок.","Що ти хочеш зробити зі мною в душі?","Яка твоя улюблена іграшка (якщо є)?","Розкажи, як ти хочеш, щоб я тебе роздягав.","Яке твоє найсильніше бажання прямо зараз?","Що ми ще не пробували, але ти дуже хочеш?"],
+            1: ["30 секунд ніжно цілуй мою шию.","Легко проведи язиком по моїх сосках.","Зроби мені 20-секундний масаж сідниць.","Поцілуй мене в усі місця, де я скажу «так».","Ніжно покусай мої вуха.","Проведи руками по внутрішній стороні моїх стегон.","Зроби мені масаж ступень.","Цілуй мене від шиї до пупка.","Легко подражни мене пальцями через одяг.","15 секунд лижи мої соски.","Ніжно помасажуй мою промежину через труси.","Поцілуй кожну частину мого тіла, яку я покажу.","Зроби мені «павутинку» пальцями по спині.","Ніжно покусай мої губи.","Масажуй мої груди/сідниці 40 секунд.","Проведи язиком по моїй ключиці.","Легко подражни мене через труси язиком.","20 секунд цілуй мій живіт.","Помасажуй мені голову та шию.","Ніжно дражни мої соски пальцями.","Поцілуй мене в усі місця, де є татуювання/родимки.","Зроби мені легкий масаж внутрішньої сторони стегон.","Лижи мої вуха 15 секунд.","Ніжно стискай мої сідниці.","Цілуй мене повільно та глибоко 30 секунд.","Проведи нігтями по моїй спині.","Масажуй мені промежину долонею.","Поцілуй мої підколінні ямки.","20 секунд дражни мене язиком по шиї.","Ніжно потягни мене за волосся.","Масаж сідниць + поцілунки.","Лижи мої соски повільно.","Дражни мене пальцями по клітору/члену через тканину.","Поцілуй кожен палець на моїх руках.","Ніжно покусай мої стегна.","Зроби мені масаж грудей.","30 секунд повільного френч-кіссінгу.","Проведи язиком по моїй лінії бікіні.","Легко шльопни мене по сідницях.","Масажуй мені спину язиком.","Ніжно подражни анус пальцем (зовні).","Цілуй мене по всьому тілу 40 секунд.","Зроби мені «іспанський поцілунок» (груди).","Легко потягни за соски.","Масаж ступень + поцілунки пальців.","Дражни мене диханням по шкірі.","Ніжно гризи мою шию.","Поцілуй мене між сідниць.","20 секунд масажу промежини.","Зроби мені найніжніші ласки, які можеш."],
+            2: ["Зроби мені кунілінгус/мінет 60 секунд.","Введи в мене два пальці і рухай ними.","Лижи мене, поки я не почну стогнати.","Глибокий мінет 45 секунд.","Дражни клітор язиком швидко.","Палець в анус + кунілінгус.","Соси мої яєчка.","69 позиція на 90 секунд.","Введи пальці і роби «come here» рух.","Лижи мене ззаду.","Глибоко в рот до кінця.","Дражни мене вібратором (якщо є).","Оральні ласки + пальці одночасно.","Зроби мені rimjob (лізати анус).","Сильний мінет з руками.","Кунілінгус з пальцями в піхві.","Соси мене, дивлячись в очі.","2 хвилини прелюдії на вибір.","Лижи клітор колами.","Глибокі пальці + сосання.","Взаємна мастурбація.","Оральні ласки в позиції doggy.","Дражни головку члена язиком.","Введи три пальці.","Мінет з використанням слини.","Кунілінгус зверху (facesitting light).","Соси соски сильно.","Пальці в піхву + анус одночасно.","60 секунд швидкого орального сексу.","Лижи мене повільно й глибоко.","Глибокий throat.","Вібратор + язик.","Оральні ласки 69 з пальцями.","Сильний клиторальний стимул.","Мінет з масажем простати.","Довгий кунілінгус.","Пальці + сосання клітора.","Rimjob + handjob.","Прелюдія з льодом (якщо хочеш).","Інтенсивний facesitting.","Глибокі рухи пальцями G-точки.","Повільний та глибокий мінет.","Оральні ласки ззаду.","2 хвилини тільки рота.","Сильні ласки грудей ротом.","Пальці в анусі під час орального.","Швидкий клиторальний оргазм язиком.","Глибокий мінет з яйцями.","Взаємні оральні ласки.","Найінтенсивніша прелюдія, яку можеш зробити."],
+            3: ["Секс у місіонерській позі 2 хвилини.","Doggy style з сильними штовханнями.","Секс зверху (cowgirl) 90 секунд.","Секс стоячи біля стіни.","Анальний секс (якщо обоє згодні).","Секс у позі ложечки.","Глибоке проникнення в місіонерці.","Швидкий і жорсткий секс 2 хвилини.","Секс на столі/стільці.","Повільний тантричний секс 3 хвилини.","Doggy з потягуванням за волосся.","Секс зверху з контролем.","Місіонерка з піднятими ногами.","Секс у душі.","Анальний + вібратор (якщо є).","69 + проникнення.","Секс на боці.","Жорсткий doggy.","Cowgirl з обертанням.","Секс з зав’язаними очима.","Місіонерка з глибокими поцілунками.","Секс стоячи, тримаючи на руках.","Повільний і чуттєвий секс.","Швидкий секс у doggy.","Анальний секс повільно.","Секс у позі «вершник» назад.","Місіонерка з ногами на плечах.","Секс біля дзеркала.","Жорсткий секс з ляпанцями.","Повільний глибокий секс.","Doggy з пальцями в анусі.","Секс зверху з дотиками клітора.","Секс у позі «амазонка».","3 хвилини інтенсивного сексу.","Секс з зав’язаними руками.","Місіонерка + вібратор на кліторі.","Анальний з великою кількістю лубриканту.","Секс на підлозі.","Повільний секс з постійним зоровим контактом.","Швидкий і глибокий doggy.","Секс у позі «лотос».","Жорсткий секс з укусами.","Cowgirl з контролем швидкості.","Секс з піднятими ногами високо.","Анальний + кунілінгус.","Найдовший секс, який можемо витримати.","Секс з іграшками.","Doggy з потягуванням за руки.","Повільний тантричний оргазм.","Будь-яка поза, яку ти найбільше хочеш прямо зараз!"]
+        };
+
+        let remainingCards = JSON.parse(JSON.stringify(cards));
+        let players = ["Олександр", "Анна"];
+        let round = 1;
+        let wheelSpinning = false;
+        let audioEnabled = true;
+        let currentTimer = null;
+        let currentRotation = 0;
+
+        const wheelSegments = [
+            { label: "РОЗМОВИ", color: "#facc15", level: 0 },
+            { label: "ВІН", color: "#3b82f6", level: -1 },
+            { label: "ЛАСКИ", color: "#84cc16", level: 1 },
+            { label: "ВОНА", color: "#ec4899", level: -2 },
+            { label: "ПРЕЛЮДІЯ", color: "#f97316", level: 2 },
+            { label: "?", color: "#a855f7", level: -3 },
+            { label: "СЕКС", color: "#ef4444", level: 3 },
+            { label: "РОЗМОВИ", color: "#facc15", level: 0 },
+            { label: "ВІН", color: "#3b82f6", level: -1 },
+            { label: "ЛАСКИ", color: "#84cc16", level: 1 },
+            { label: "ВОНА", color: "#ec4899", level: -2 },
+            { label: "ПРЕЛЮДІЯ", color: "#f97316", level: 2 }
+        ];
+
+        const totalSegments = wheelSegments.length;
+
+        function drawWheel() {
+            const canvas = document.getElementById('wheel');
+            const ctx = canvas.getContext('2d');
+            const size = Math.min(canvas.width, canvas.height);
+            const cx = size / 2;
+            const cy = size / 2;
+            const r = size * 0.46; // динамічний радіус
+
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            const angleStep = (2 * Math.PI) / totalSegments;
+
+            for (let i = 0; i < totalSegments; i++) {
+                const start = currentRotation + i * angleStep;
+                ctx.beginPath();
+                ctx.moveTo(cx, cy);
+                ctx.arc(cx, cy, r, start, start + angleStep);
+                ctx.closePath();
+                ctx.fillStyle = wheelSegments[i].color;
+                ctx.fill();
+                
+                // Текст сегмента
+                ctx.save();
+                ctx.translate(cx, cy);
+                ctx.rotate(start + angleStep / 2);
+                ctx.textAlign = "center";
+                ctx.fillStyle = "#111";
+                const fontSize = Math.max(14, size / 24);
+                ctx.font = `700 ${fontSize}px Inter`;
+                ctx.fillText(wheelSegments[i].label, r * 0.72, fontSize / 2.5);
+                ctx.restore();
+            }
+
+            // Центр
+            ctx.beginPath();
+            ctx.arc(cx, cy, size * 0.18, 0, Math.PI * 2);
+            ctx.fillStyle = "#111";
+            ctx.fill();
+            ctx.strokeStyle = "#fff";
+            ctx.lineWidth = size * 0.035;
+            ctx.stroke();
+            
+            ctx.fillStyle = "#fff";
+            const centerFont = Math.max(32, size / 13);
+            ctx.font = `700 ${centerFont}px Playfair Display`;
+            ctx.textAlign = "center";
+            ctx.fillText("LOOPY", cx, cy + centerFont * 0.35);
+        }
+
+        function resizeWheel() {
+            const container = document.querySelector('.wheel-container');
+            const canvas = document.getElementById('wheel');
+            const containerSize = Math.min(container.clientWidth, 520);
+            canvas.width = containerSize;
+            canvas.height = containerSize;
+            drawWheel();
+        }
+
+        function spinWheel() {
+            if (wheelSpinning) return;
+            wheelSpinning = true;
+            
+            const spins = 8 + Math.random() * 5;
+            const randomIndex = Math.floor(Math.random() * totalSegments);
+            const target = currentRotation + (spins * 2 * Math.PI) + (2 * Math.PI * (totalSegments - randomIndex - 1) / totalSegments);
+            
+            let start = null;
+            const duration = 3800;
+            
+            function animate(ts) {
+                if (!start) start = ts;
+                const progress = Math.min((ts - start) / duration, 1);
+                const ease = 1 - Math.pow(1 - progress, 3);
+                currentRotation = target * ease;
+                drawWheel();
+                
+                if (progress < 1) {
+                    requestAnimationFrame(animate);
+                } else {
+                    currentRotation = target % (Math.PI * 2);
+                    drawWheel();
+                    wheelSpinning = false;
+                    handleWheelResult(wheelSegments[randomIndex]);
+                }
+            }
+            requestAnimationFrame(animate);
+        }
+
+        function handleWheelResult(segment) {
+            const lvl = segment.level;
+            if (lvl >= 0) drawCard(lvl);
+            else if (lvl === -1) { showNotification(`🟦 ${players[0]}`); drawRandomCard(); }
+            else if (lvl === -2) { showNotification(`🟪 ${players[1]}`); drawRandomCard(); }
+            else if (lvl === -3) { showNotification('❓ ВИПАДКОВЕ ЗАВДАННЯ'); drawCard(Math.floor(Math.random()*4)); }
+        }
+
+        function drawCard(level) {
+            if (!remainingCards[level] || remainingCards[level].length === 0) {
+                alert("Картки в цьому рівні закінчилися! 🔥");
+                return;
+            }
+            const idx = Math.floor(Math.random() * remainingCards[level].length);
+            const text = remainingCards[level].splice(idx, 1)[0];
+            
+            document.getElementById(`deck-${level}`).textContent = remainingCards[level].length;
+            
+            const levelNames = ["🗣️ РОЗМОВИ", "🤲 ЛАСКИ", "🔥 ПРЕЛЮДІЯ", "😈 СЕКС"];
+            const colors = ["#facc15", "#84cc16", "#f97316", "#ef4444"];
+            
+            document.getElementById('card-placeholder').classList.add('hidden');
+            const card = document.getElementById('active-card');
+            card.classList.remove('hidden');
+            card.classList.add('card-reveal');
+            
+            document.getElementById('card-level-badge').innerHTML = `<span style="background: ${colors[level]};" class="px-6 sm:px-8 py-2 sm:py-3 rounded-3xl text-black font-bold">${levelNames[level]}</span>`;
+            document.getElementById('card-text').innerHTML = `<p>${text}</p>`;
+            
+            let time = 90;
+            const timerEl = document.getElementById('card-timer');
+            if (currentTimer) clearInterval(currentTimer);
+            currentTimer = setInterval(() => {
+                time--;
+                timerEl.textContent = `${time} сек`;
+                if (time <= 0) clearInterval(currentTimer);
+            }, 1000);
+        }
+
+        function drawRandomCard() {
+            drawCard(Math.floor(Math.random() * 4));
+        }
+
+        function drawFromLevel(lvl) {
+            drawCard(lvl);
+        }
+
+        function completeTask() {
+            if (currentTimer) clearInterval(currentTimer);
+            document.getElementById('active-card').classList.add('hidden');
+            document.getElementById('card-placeholder').classList.remove('hidden');
+            round++;
+            document.getElementById('round-counter').textContent = round;
+        }
+
+        function skipCard() {
+            if (currentTimer) clearInterval(currentTimer);
+            document.getElementById('active-card').classList.add('hidden');
+            document.getElementById('card-placeholder').classList.remove('hidden');
+        }
+
+        function showNotification(msg) {
+            const n = document.createElement('div');
+            n.style.cssText = `position:fixed;top:20px;right:20px;background:#111;color:#fff;padding:16px 24px;border-radius:9999px;box-shadow:0 0 40px #ff00cc;z-index:99999;font-size:17px;font-weight:700;`;
+            n.innerHTML = msg;
+            document.body.append(n);
+            setTimeout(() => n.remove(), 2500);
+        }
+
+        function editPlayers() {
+            document.getElementById('player-modal').classList.remove('hidden');
+            document.getElementById('input-player1').value = players[0];
+            document.getElementById('input-player2').value = players[1];
+        }
+
+        function savePlayers() {
+            players[0] = document.getElementById('input-player1').value.trim() || "ВІН";
+            players[1] = document.getElementById('input-player2').value.trim() || "ВОНА";
+            document.getElementById('player1-name').textContent = players[0];
+            document.getElementById('player2-name').textContent = players[1];
+            hidePlayerModal();
+        }
+
+        function hidePlayerModal() {
+            document.getElementById('player-modal').classList.add('hidden');
+        }
+
+        function showRules() {
+            document.getElementById('rules-modal').classList.remove('hidden');
+        }
+
+        function hideRules() {
+            document.getElementById('rules-modal').classList.add('hidden');
+        }
+
+        function toggleSound() {
+            audioEnabled = !audioEnabled;
+            document.getElementById('sound-btn').innerHTML = audioEnabled ? '🔊' : '🔇';
+        }
+
+        function endGame() {
+            if (confirm("Завершити гру?")) location.reload();
+        }
+
+        // INIT + RESPONSIVE
+        window.onload = () => {
+            resizeWheel();
+            console.log('%cLOOPY — повністю адаптивна гаряча версія завантажена 🔥', 'color:#ff00cc;font-size:22px;font-weight:bold');
+            
+            // Оновлення при зміні розміру вікна
+            window.addEventListener('resize', () => {
+                clearTimeout(window.wheelResizeTimer);
+                window.wheelResizeTimer = setTimeout(resizeWheel, 200);
+            });
+        };
+    </script>
+</body>
+</html>

@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Секс-Сценарії • Гра для пар</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:wght@700&display=swap');
+    
+    :root {
+      --tw-color-primary: #e11d48;
+    }
+    body {
+      font-family: 'Inter', system_ui, sans-serif;
+    }
+    .title-font {
+      font-family: 'Playfair Display', sans-serif;
+    }
+    .glass {
+      background: rgba(15, 15, 15, 0.75);
+      backdrop-filter: blur(16px);
+    }
+    .card-hover {
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .card-hover:hover {
+      transform: translateY(-4px) scale(1.03);
+      box-shadow: 0 25px 50px -12px rgb(225 29 72);
+    }
+    .progress-bar {
+      transition: width 0.4s ease;
+    }
+
+    /* Адаптивні покращення */
+    @media (max-width: 640px) {
+      .title-font {
+        font-size: 2.25rem;
+      }
+      .task-text {
+        font-size: 1.35rem;
+        line-height: 1.4;
+      }
+      .phase-badge {
+        font-size: 0.75rem;
+        padding: 4px 12px;
+      }
+    }
+  </style>
+</head>
+<body class="bg-gradient-to-br from-zinc-950 via-rose-950 to-zinc-950 text-zinc-100 min-h-screen">
+
+  <!-- HEADER – повністю адаптивний -->
+  <header class="border-b border-rose-900/50 bg-black/70 backdrop-blur-lg sticky top-0 z-50">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 bg-rose-600 rounded-2xl flex items-center justify-center text-2xl">🔥</div>
+        <h1 class="title-font text-3xl sm:text-4xl tracking-tighter">Секс-Сценарії</h1>
+      </div>
+      <div onclick="showNameModal()" class="flex items-center gap-2 cursor-pointer hover:text-rose-400 transition-colors w-full sm:w-auto justify-center sm:justify-end">
+        <span id="headerPlayers" class="font-medium text-lg">Оля ❤️ Макс</span>
+        <button class="text-xs px-3 py-1 bg-zinc-900 hover:bg-zinc-800 rounded-full border border-rose-500/30">✏️</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-5xl mx-auto px-4 sm:px-6 py-8 sm:py-10" id="app">
+
+    <!-- ЕКРАН 1: ВИБІР ВЕРСІЇ -->
+    <div id="screen-setup" class="space-y-10">
+      <div class="text-center">
+        <h2 class="text-4xl sm:text-5xl font-semibold title-font mb-3">Оберіть стиль вечора</h2>
+        <p class="text-zinc-400 text-lg">М’який та ніжний чи пристрасний і жорсткий?</p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <!-- М'яка -->
+        <div onclick="selectVersion('soft')" id="version-soft"
+             class="glass border-2 border-transparent rounded-3xl p-6 sm:p-8 card-hover cursor-pointer flex flex-col items-center text-center">
+          <div class="w-16 h-16 sm:w-20 sm:h-20 bg-gradient-to-br from-pink-400 to-rose-300 rounded-2xl flex items-center justify-center text-5xl mb-6">🌸</div>
+          <h3 class="text-2xl sm:text-3xl font-semibold mb-2">М’яка версія</h3>
+          <p class="text-zinc-400 text-base sm:text-lg">Ніжність, емоції, повільне спокушення, багато обіймів</p>
+        </div>
+        
+        <!-- Жорстка -->
+        <div onclick="selectVersion('hard')" id="version-hard"
+             class="glass border-2 border-transparent rounded-3xl p-6 sm:p-8 card-hover cursor-pointer flex flex-col items-center text-center">
+          <div class="w-16 h-16 sm:w-20 sm:h-20 bg-gradient-to-br from-rose-600 to-red-600 rounded-2xl flex items-center justify-center text-5xl mb-6">🔥</div>
+          <h3 class="text-2xl sm:text-3xl font-semibold mb-2">Жорстка версія</h3>
+          <p class="text-zinc-400 text-base sm:text-lg">Пристрасть, домінування, шльопки, контроль і інтенсивність</p>
+        </div>
+      </div>
+
+      <div class="flex justify-center">
+        <button onclick="goToConfigure()" 
+                class="px-10 sm:px-12 py-4 bg-rose-600 hover:bg-rose-700 rounded-2xl text-xl font-medium flex items-center gap-3 transition-all">
+          Продовжити
+          <span class="text-2xl">→</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- ЕКРАН 2: НАЛАШТУВАННЯ КІЛЬКОСТІ -->
+    <div id="screen-configure" class="hidden">
+      <div class="max-w-2xl mx-auto">
+        <h2 class="text-3xl sm:text-4xl font-semibold title-font text-center mb-8">Скільки завдань з кожної фази?</h2>
+        
+        <div class="space-y-8">
+          <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+            <div class="w-full sm:w-auto">
+              <span class="text-xl">ЗБУДЖЕННЯ</span>
+              <p class="text-sm text-zinc-400">Розігрів та флірт</p>
+            </div>
+            <div class="flex items-center gap-6 w-full sm:w-auto">
+              <input type="range" id="count-zb" min="0" max="10" value="4" class="w-full sm:w-64 accent-rose-500">
+              <span id="value-zb" class="tabular-nums font-mono text-3xl w-12 text-right">4</span>
+            </div>
+          </div>
+          <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+            <div class="w-full sm:w-auto">
+              <span class="text-xl">БАЖАННЯ</span>
+              <p class="text-sm text-zinc-400">Інтимні ласки</p>
+            </div>
+            <div class="flex items-center gap-6 w-full sm:w-auto">
+              <input type="range" id="count-baz" min="0" max="10" value="5" class="w-full sm:w-64 accent-rose-500">
+              <span id="value-baz" class="tabular-nums font-mono text-3xl w-12 text-right">5</span>
+            </div>
+          </div>
+          <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+            <div class="w-full sm:w-auto">
+              <span class="text-xl">ОРГАЗМ</span>
+              <p class="text-sm text-zinc-400">Проникнення та кульмінація</p>
+            </div>
+            <div class="flex items-center gap-6 w-full sm:w-auto">
+              <input type="range" id="count-org" min="0" max="10" value="4" class="w-full sm:w-64 accent-rose-500">
+              <span id="value-org" class="tabular-nums font-mono text-3xl w-12 text-right">4</span>
+            </div>
+          </div>
+          <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+            <div class="w-full sm:w-auto">
+              <span class="text-xl">РОЗСЛАБЛЕННЯ</span>
+              <p class="text-sm text-zinc-400">Післягра та близькість</p>
+            </div>
+            <div class="flex items-center gap-6 w-full sm:w-auto">
+              <input type="range" id="count-roz" min="0" max="8" value="3" class="w-full sm:w-64 accent-rose-500">
+              <span id="value-roz" class="tabular-nums font-mono text-3xl w-12 text-right">3</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-12 flex flex-col sm:flex-row gap-4 justify-center">
+          <button onclick="backToSetup()" 
+                  class="px-8 py-4 border border-zinc-400 hover:border-zinc-300 rounded-2xl font-medium">Назад</button>
+          <button onclick="generateScenario()" 
+                  class="px-12 py-4 bg-rose-600 hover:bg-rose-700 rounded-2xl text-xl font-medium flex-1 max-w-xs">
+            Сформувати сценарій
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ЕКРАН 3: ГРА -->
+    <div id="screen-play" class="hidden">
+      <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-8 gap-4">
+        <h2 class="text-3xl font-semibold" id="scenarioTitle">Ваш сценарій</h2>
+        <div class="flex items-center gap-2 text-sm bg-zinc-900 px-5 py-2 rounded-3xl w-full sm:w-auto">
+          <span id="progressText" class="font-mono">1 / 16</span>
+          <div class="h-2 w-48 bg-zinc-800 rounded-full overflow-hidden flex-shrink-0">
+            <div id="progressBar" class="progress-bar h-full bg-rose-500 w-1/4"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Поточне завдання -->
+      <div class="glass rounded-3xl p-6 sm:p-10 mb-8 min-h-[300px] sm:min-h-[340px] flex flex-col">
+        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 gap-4">
+          <div>
+            <span id="phaseBadge" class="px-4 py-1 text-xs font-medium rounded-2xl bg-rose-500/20 text-rose-300"></span>
+          </div>
+          <div id="playerBadge" class="flex items-center gap-2 text-lg font-medium">
+            <span>Виконує:</span>
+            <span id="currentPlayer" class="text-rose-400"></span>
+          </div>
+        </div>
+
+        <div id="taskText" class="task-text text-2xl leading-relaxed flex-1 flex items-center justify-center text-center font-light"></div>
+
+        <!-- Таймер -->
+        <div id="timerContainer" class="hidden mt-auto pt-8 border-t border-zinc-700">
+          <div class="flex items-center justify-center gap-8">
+            <div id="timerDisplay" class="font-mono text-6xl sm:text-7xl font-semibold text-rose-300 tabular-nums">02:30</div>
+          </div>
+          <div class="flex flex-col sm:flex-row justify-center gap-4 mt-6">
+            <button onclick="startTimer()" class="px-8 py-3 bg-emerald-600 hover:bg-emerald-500 rounded-2xl">▶ Старт</button>
+            <button onclick="pauseTimer()" class="px-8 py-3 bg-amber-600 hover:bg-amber-500 rounded-2xl">⏸ Пауза</button>
+            <button onclick="resetTimer()" class="px-8 py-3 bg-zinc-700 hover:bg-zinc-600 rounded-2xl">⟳ Скинути</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Кнопки управління -->
+      <div class="flex flex-col sm:flex-row gap-4">
+        <button onclick="nextTask()" 
+                class="flex-1 py-6 bg-rose-600 hover:bg-rose-700 rounded-3xl text-xl font-medium transition-all active:scale-95">
+          Завдання виконано → Наступне
+        </button>
+        
+        <button onclick="skipTask()" 
+                class="px-8 py-6 border border-zinc-400 hover:border-rose-400 rounded-3xl text-xl font-medium transition-all">
+          Інше завдання
+        </button>
+        
+        <button onclick="endSession()" 
+                class="px-8 py-6 border border-zinc-400 hover:border-red-400 text-red-400 rounded-3xl text-xl font-medium transition-all">
+          Завершити гру
+        </button>
+      </div>
+
+      <!-- Історія -->
+      <div class="mt-12">
+        <h3 class="text-zinc-400 text-sm mb-4 font-medium">ВИКОНАНІ ЗАВДАННЯ</h3>
+        <div id="historyList" class="space-y-3 max-h-64 overflow-y-auto pr-2"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- МОДАЛКА ЗМІНИ ІМЕН -->
+  <div onclick="if(event.target.id === 'nameModal')hideNameModal()" id="nameModal"
+       class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-[9999] flex items-center justify-center p-4">
+    <div onclick="event.stopImmediatePropagation()" class="glass max-w-md w-full rounded-3xl p-6 sm:p-8">
+      <h3 class="text-2xl font-semibold mb-6 text-center">Імена гравців</h3>
+      <input id="player1Input" class="w-full bg-zinc-900 border border-zinc-700 rounded-2xl px-6 py-5 text-lg mb-4" placeholder="Перший гравець">
+      <input id="player2Input" class="w-full bg-zinc-900 border border-zinc-700 rounded-2xl px-6 py-5 text-lg" placeholder="Другий гравець">
+      <div class="flex gap-4 mt-8">
+        <button onclick="hideNameModal()" class="flex-1 py-4 border border-zinc-400 rounded-2xl">Скасувати</button>
+        <button onclick="savePlayerNames()" class="flex-1 py-4 bg-rose-600 rounded-2xl">Зберегти</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ==================== ДАНІ (залишаємо без змін) =====================
+    const decks = {
+      soft: {
+        "ЗБУДЖЕННЯ": ["1. Ніжно цілуй шию партнера протягом 30 секунд.","2. Легко проведи пальцями по руках, плечах і спині.","3. Повільно зніми одну річ з партнера, дивлячись в очі.","4. Шепни три щирих компліменти про його/її тіло.","5. Зроби легкий масаж вух, скронь і потилиці (1 хвилина).","6. Поцілуй усі родимки та татуювання на тілі.","7. Гра «дзеркало»: копіюй усі рухи партнера 1 хвилину.","8. Легенько подмухай на шию та ключиці.","9. Ніжно цілуй лінію від шиї до грудей.","10. Зроби 10 повільних поцілунків у живіт.","11. Сядь партнеру на коліна і дивись в очі 45 секунд.","12. Повільно зніми з себе одну річ спокусливо.","13. Поцілуй долоні, зап’ястя та пальці.","14. Намалюй язиком серце на будь-якій частині тіла.","15. Зроби легкий масаж ступень (1 хвилина).","16. Ніжно поцілуй внутрішню сторону ліктів.","17. Гра «гаряче-холодне» тільки поцілунками.","18. Шепни свою найніжнішу сексуальну фантазію.","19. Проведи пальцями по спині зверху вниз.","20. Ніжно поцілуй пупок.","21. Зроби 5 поцілунків від шиї до грудей.","22. Повільно сідай верхи на партнера без проникнення.","23. Злизни краплю меду, шоколаду чи крему з тіла.","24. Зроби «повітряні поцілунки» по всьому тілу.","25. Ніжно погладжуй обличчя, щоки та губи партнера."],
+        "БАЖАННЯ": ["26. Ніжний еротичний масаж спини 3 хвилини.","27. Погладжуй партнера між ніг через одяг повільно.","28. Повільний і лагідний мінет / кунілінгус (2 хвилини).","29. Покажи партнеру, як ти себе ласкаєш.","30. Ласкай руками, поки партнер не почне стогнати.","31. Проведи язиком по всьому тілу партнера.","32. Позиція 69 у повільному, ніжному темпі.","33. Кругові ніжні рухи на кліторі або головці.","34. Поцілуй усі ерогенні зони, які знайдеш.","35. Глибокий французький поцілунок + ласки руками.","36. Ніжний фінгеринг з поцілунками.","37. Використовуй вібратор або іграшку на тілі (2 хвилини).","38. Ласкай соски язиком, губами та легким посмоктуванням.","39. Ніжні поцілунки та язик по внутрішній стороні стегон.","40. Повільно сядь мені на обличчя.","41. Handjob або handplay з маслом/лубрикантом.","42. Ніжна стимуляція точки G або простати.","43. Ласкай партнера своїми грудьми.","44. Повільний і глибокий оральний секс.","45. Використовуй лід або теплий подих для контрасту температур.","46. Повний масаж тіла руками.","47. Сексуальний танець на колінах для партнера.","48. Одночасні ласки руками і язиком.","49. Ніжно погладжуй усього партнера від голови до п’ят.","50. Поцілунки під час взаємної ручної стимуляції."],
+        "ОРГАЗМ": ["51. Повільний секс у місіонерській позі.","52. Партнер зверху — повільний контроль темпу.","53. Секс у позі ложечки з міцними обіймами.","54. Повільний і дуже глибокий секс.","55. Секс стоячи, міцно обійнявшись.","56. Поза «наїзниця» з постійним зоровим контактом.","57. Ніжний анальний секс (тільки за обопільної згоди).","58. Доведи партнера до оргазму орально.","59. Доведи партнера до оргазму руками.","60. Глибоке проникнення у місіонерській позі.","61. Секс у душі або ванні.","62. Ніжна подвійна стимуляція.","63. Секс перед дзеркалом.","64. Секс з максимальним тілесним контактом.","65. Секс на столі або стільці.","66. Після оргазму продовжуй повільні рухи, не виходячи.","67. Секс із зав’язаними очима.","68. Секс під вашу улюблену спокійну музику.","69. Секс на підлозі з ковдрою.","70. Секс, не знімаючи весь одяг.","71. Намагайтеся фінішувати разом.","72. Повільні, глибокі рухи стегнами.","73. Секс з безперервними поцілунками.","74. Повільне наростання темпу до оргазму.","75. Ніжний фінал у міцних обіймах."],
+        "РОЗСЛАБЛЕННЯ": ["76. Повний розслаблюючий масаж тіла (5 хвилин).","77. Лежачи в обіймах, розкажіть, що найбільше сподобалося.","78. Ніжно погладжуй волосся партнера.","79. Дуже ніжні та довгі поцілунки.","80. Скажіть один одному компліменти про те, як кохали.","81. Лежіть голяка в обіймах і дихайте в унісон.","82. Масаж ступень.","83. Розкажіть один одному сексуальну фантазію на майбутнє.","84. Кругові ніжні погладжування по спині.","85. Поцілуй усі місця, де були ласки.","86. Просто мовчки дивіться один одному в очі.","87. Теплі обійми та легкі погладжування.","88. Поділіться, що відчували під час оргазму.","89. Ніжний масаж обличчя, скронь і голови.","90. Лежіть «сендвічем» (один посередині).","91. Ніжний поцілунок у чоло.","92. Скажіть, за що ви любите один одного.","93. Масаж усього тіла з маслом.","94. Лежіть, слухаючи серцебиття партнера.","95. Ніжні погладжування по всьому тілу.","96. Подякуй партнеру за цей вечір.","97. Обійміться в повній тиші 3 хвилини.","98. Поцілуй руки та пальці.","99. Закутайтеся разом в одну ковдру «коконом».","100. Закінчіть словами: «Я тебе дуже люблю / обожнюю»."]
+      },
+      hard: {
+        "ЗБУДЖЕННЯ": ["1. Грубо цілуй шию партнера з покусуванням протягом 30 секунд.","2. Проведи нігтями по спині до сідниць.","3. Грубо зірви з партнера одну річ.","4. Скажи три брудних компліменти про тіло.","5. Потягни за волосся і тримай.","6. Шльопни по сідницях 5 разів.","7. Притисни партнера до стіни і цілуй жорстко.","8. Покусай соски.","9. Проведи язиком по всьому тілу швидко й агресивно.","10. Змусь партнера стати на коліна на 30 секунд.","11. Легке задушення шиї рукою (тільки за згодою).","12. Шльопай по внутрішній стороні стегон.","13. Грубий поцілунок з язиком і контролем.","14. Тримай за горло під час поцілунків.","15. Проведи нігтями по внутрішній стороні стегон.","16. Змусь партнера дивитись тобі в очі.","17. Грубо масажуй груди.","18. Покусуй по всьому тілу.","19. Шепни свою найбруднішу фантазію.","20. Притисни руки партнера над головою.","21. Шльопай по грудях.","22. Грубо сідай верхи на партнера.","23. Використовуй зуби під час поцілунків.","24. Легкий face slapping (за згодою).","25. Дражни партнера, не дозволяючи торкатися."],
+        "БАЖАННЯ": ["26. Жорсткий еротичний масаж з маслом і нігтями.","27. Глибокий мінет / face fucking (3–4 хвилини).","28. Позиція 69, де ти контролюєш темп.","29. Жорсткий фінгеринг + стимуляція клітора.","30. Інтенсивна стимуляція точки G / простати.","31. Rimjob (за обопільної згоди).","32. Ласки зубами та сильними нігтями.","33. Зав’яжи очі партнеру і дражни 2 хвилини.","34. Шльопки під час оральних ласк.","35. Face sitting (сиди на обличчі жорстко).","36. Використовуй вібратор або іграшку інтенсивно.","37. Грубий handjob з сильним тиском.","38. Соси соски сильно і грубо.","39. Ласки між сідниць язиком.","40. Притисни партнера до ліжка і лижи.","41. Чокінг під час ласк руками.","42. Потягни за волосся під час орального сексу.","43. Швидкий і глибокий оральний секс.","44. Шльопки по сідницях під час стимуляції.","45. Грубий масаж грудьми.","46. Ласки з гарячим лубрикантом.","47. Змусь партнера просити про продовження.","48. Використовуй кілька пальців одночасно.","49. Контроль дихання партнера під час ласк.","50. Жорсткі ласки всім тілом з домінуванням."],
+        "ОРГАЗМ": ["51. Жорсткий доггі-стайл зі шльопками по сідницях.","52. Руки партнера заведені за спину.","53. Чокінг під час сексу (за згодою).","54. Швидкий і грубий секс 3 хвилини.","55. Жорсткий анальний секс (за обопільної згоди).","56. Секс стоячи, притиснувши партнера до стіни.","57. Доведи до кількох оргазмів поспіль.","58. Секс перед дзеркалом з брудними словами.","59. Hair pulling + інтенсивні шльопки.","60. Глибока наїзниця з контролем.","61. Притисни партнера до стіни і трахай.","62. Грубий секс у душі.","63. Подвійна стимуляція (пальці + проникнення).","64. Затисни рот рукою під час сексу.","65. Жорсткий місіонер з глибокими поштовхами.","66. Не зупиняйся після оргазму — продовжуй.","67. Секс із повністю зав’язаними руками.","68. Швидкий секс під гучну музику.","69. Жорсткий секс на підлозі.","70. Секс, майже не знімаючи одягу.","71. Фініш у рот або на обличчя/тіло (за згодою).","72. Дуже глибокі та сильні поштовхи.","73. Повний домінантний контроль над темпом.","74. Жорсткий секс до повного виснаження.","75. Фініш разом з криками та шльопками."],
+        "РОЗСЛАБЛЕННЯ": ["76. Масаж усіх слідів від шльопків і укусів.","77. Обійми і скажи «Ти мій/моя».","78. Ніжно погладжуй волосся після грубості.","79. Ніжні поцілунки після інтенсивного сексу.","80. Компліменти про те, як класно було грубо.","81. Міцні обійми і дихання в унісон.","82. Повний розслаблюючий масаж тіла.","83. Розкажи брудну фантазію на наступний раз.","84. Кругові погладжування по спині.","85. Поцілуй усі червоні місця від шльопків.","86. Дивись в очі мовчки.","87. Теплі міцні обійми.","88. Поділіться відчуттями під час жорсткого сексу.","89. Масаж голови та скронь.","90. Лежіть в обіймах «сендвічем».","91. Ніжний поцілунок у чоло.","92. Скажи, за що любиш партнера.","93. Масаж усього тіла з маслом.","94. Слухай серцебиття партнера.","95. Ніжні погладжування по всьому тілу.","96. Подякуй за довіру та віддачу.","97. Обійміться в повній тиші 3–5 хвилин.","98. Поцілуй руки та пальці.","99. Закутайтеся разом у ковдру «коконом».","100. Скажи: «Ти був/була неймовірний/неймовірна сьогодні»."]
+      }
+    };
+
+    let currentVersion = 'soft';
+    let player1 = "Оля";
+    let player2 = "Макс";
+    let currentPlayerIndex = 0;
+    let scenarioTasks = [];
+    let currentTaskIndex = 0;
+    let timerInterval = null;
+    let timeLeft = 0;
+
+    // ==================== ДОПОМІЖНІ ФУНКЦІЇ =====================
+    function updateHeader() {
+      document.getElementById('headerPlayers').textContent = `${player1} ❤️ ${player2}`;
+    }
+
+    function selectVersion(ver) {
+      currentVersion = ver;
+      document.getElementById('version-soft').classList.toggle('border-rose-500', ver === 'soft');
+      document.getElementById('version-hard').classList.toggle('border-rose-500', ver === 'hard');
+    }
+
+    function showNameModal() {
+      document.getElementById('player1Input').value = player1;
+      document.getElementById('player2Input').value = player2;
+      document.getElementById('nameModal').classList.remove('hidden');
+      document.getElementById('nameModal').classList.add('flex');
+    }
+
+    function hideNameModal() {
+      document.getElementById('nameModal').classList.add('hidden');
+      document.getElementById('nameModal').classList.remove('flex');
+    }
+
+    function savePlayerNames() {
+      player1 = document.getElementById('player1Input').value.trim() || "Гравець 1";
+      player2 = document.getElementById('player2Input').value.trim() || "Гравець 2";
+      updateHeader();
+      hideNameModal();
+    }
+
+    function getCurrentPlayer() {
+      return currentPlayerIndex === 0 ? player1 : player2;
+    }
+
+    function switchPlayer() {
+      currentPlayerIndex = 1 - currentPlayerIndex;
+    }
+
+    function goToConfigure() {
+      document.getElementById('screen-setup').classList.add('hidden');
+      document.getElementById('screen-configure').classList.remove('hidden');
+    }
+
+    function backToSetup() {
+      document.getElementById('screen-configure').classList.add('hidden');
+      document.getElementById('screen-setup').classList.remove('hidden');
+    }
+
+    function generateScenario() {
+      const counts = {
+        "ЗБУДЖЕННЯ": parseInt(document.getElementById('count-zb').value),
+        "БАЖАННЯ": parseInt(document.getElementById('count-baz').value),
+        "ОРГАЗМ": parseInt(document.getElementById('count-org').value),
+        "РОЗСЛАБЛЕННЯ": parseInt(document.getElementById('count-roz').value)
+      };
+
+      const activeDeck = decks[currentVersion];
+      scenarioTasks = [];
+
+      Object.keys(counts).forEach(phase => {
+        if (counts[phase] > 0 && activeDeck[phase]) {
+          const shuffled = [...activeDeck[phase]].sort(() => Math.random() - 0.5);
+          scenarioTasks = scenarioTasks.concat(shuffled.slice(0, counts[phase]));
+        }
+      });
+
+      if (scenarioTasks.length === 0) {
+        alert("Оберіть хоча б одне завдання з будь-якої фази!");
+        return;
+      }
+
+      document.getElementById('screen-configure').classList.add('hidden');
+      document.getElementById('screen-play').classList.remove('hidden');
+
+      currentTaskIndex = 0;
+      renderCurrentTask();
+    }
+
+    function renderCurrentTask() {
+      if (currentTaskIndex >= scenarioTasks.length) {
+        endSession(true);
+        return;
+      }
+
+      const task = scenarioTasks[currentTaskIndex];
+      let phase = "ЗАВДАННЯ";
+      if (task.includes("ЗБУДЖЕННЯ")) phase = "ЗБУДЖЕННЯ";
+      else if (task.includes("БАЖАННЯ")) phase = "БАЖАННЯ";
+      else if (task.includes("ОРГАЗМ")) phase = "ОРГАЗМ";
+      else if (task.includes("РОЗСЛАБЛЕННЯ")) phase = "РОЗСЛАБЛЕННЯ";
+
+      document.getElementById('phaseBadge').textContent = phase;
+      document.getElementById('currentPlayer').textContent = getCurrentPlayer();
+      document.getElementById('taskText').innerHTML = `<p class="max-w-2xl mx-auto">${task}</p>`;
+
+      const total = scenarioTasks.length;
+      const progress = Math.round(((currentTaskIndex + 1) / total) * 100);
+      document.getElementById('progressText').textContent = `${currentTaskIndex + 1} / ${total}`;
+      document.getElementById('progressBar').style.width = `${progress}%`;
+
+      const timerContainer = document.getElementById('timerContainer');
+      const hasTime = /30\s*секунд|1\s*хвилин|2\s*хвилин|3\s*хвилин|5\s*хвилин/.test(task);
+      if (hasTime) {
+        timerContainer.classList.remove('hidden');
+        const match = task.match(/(\d+)\s*(секунд|хвилин)/);
+        timeLeft = match ? parseInt(match[1]) * (match[2] === 'секунд' ? 1 : 60) : 180;
+        resetTimer();
+      } else {
+        timerContainer.classList.add('hidden');
+      }
+    }
+
+    function startTimer() {
+      if (timerInterval) return;
+      timerInterval = setInterval(() => {
+        if (timeLeft > 0) {
+          timeLeft--;
+          const min = Math.floor(timeLeft / 60);
+          const sec = timeLeft % 60;
+          document.getElementById('timerDisplay').textContent = `${min}:${sec < 10 ? '0' : ''}${sec}`;
+        } else {
+          clearInterval(timerInterval);
+          timerInterval = null;
+        }
+      }, 1000);
+    }
+
+    function pauseTimer() {
+      clearInterval(timerInterval);
+      timerInterval = null;
+    }
+
+    function resetTimer() {
+      pauseTimer();
+      const min = Math.floor(timeLeft / 60);
+      const sec = timeLeft % 60;
+      document.getElementById('timerDisplay').textContent = `${min}:${sec < 10 ? '0' : ''}${sec}`;
+    }
+
+    function nextTask() {
+      const historyList = document.getElementById('historyList');
+      const taskHTML = `
+        <div class="flex gap-3 bg-zinc-900/70 rounded-2xl p-4">
+          <div class="text-rose-400 font-medium">${currentTaskIndex + 1}.</div>
+          <div class="flex-1">${scenarioTasks[currentTaskIndex]}</div>
+        </div>`;
+      historyList.innerHTML = taskHTML + historyList.innerHTML;
+
+      currentTaskIndex++;
+      switchPlayer();
+      renderCurrentTask();
+    }
+
+    function skipTask() {
+      const currentTask = scenarioTasks[currentTaskIndex];
+      const phase = currentTask.includes("ЗБУДЖЕННЯ") ? "ЗБУДЖЕННЯ" :
+                    currentTask.includes("БАЖАННЯ") ? "БАЖАННЯ" :
+                    currentTask.includes("ОРГАЗМ") ? "ОРГАЗМ" : "РОЗСЛАБЛЕННЯ";
+      
+      const deck = decks[currentVersion][phase];
+      let newTask = deck[Math.floor(Math.random() * deck.length)];
+      while (newTask === currentTask) newTask = deck[Math.floor(Math.random() * deck.length)];
+      
+      scenarioTasks[currentTaskIndex] = newTask;
+      renderCurrentTask();
+    }
+
+    function endSession(completed = false) {
+      if (completed || confirm("Завершити гру?")) {
+        document.getElementById('screen-play').classList.add('hidden');
+        document.getElementById('screen-setup').classList.remove('hidden');
+        scenarioTasks = [];
+        currentTaskIndex = 0;
+        document.getElementById('historyList').innerHTML = '';
+      }
+    }
+
+    function init() {
+      updateHeader();
+      // Підключаємо слайдери
+      const sliders = ['zb', 'baz', 'org', 'roz'];
+      sliders.forEach(key => {
+        const slider = document.getElementById(`count-${key}`);
+        const valueEl = document.getElementById(`value-${key}`);
+        if (slider && valueEl) {
+          slider.addEventListener('input', () => valueEl.textContent = slider.value);
+        }
+      });
+      document.getElementById('version-soft').classList.add('border-rose-500');
+    }
+
+    window.onload = init;
+  </script>
+</body>
+</html>

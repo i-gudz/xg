@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ВУЛЬГАРНО — еротична бліц-гра для пари</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Inter:wght@400;500;600&display=swap');
+      
+        body {
+            font-family: 'Inter', system_ui, sans-serif;
+        }
+      
+        .title-font {
+            font-family: 'Playfair Display', serif;
+        }
+      
+        .card {
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+      
+        .dot-bg {
+            background-image: radial-gradient(circle, #ffffff 1px, transparent 1px);
+            background-size: 30px 30px;
+        }
+
+        /* Адаптивні покращення */
+        @media (max-width: 640px) {
+            .card {
+                min-height: 220px;
+                padding: 1.5rem;
+            }
+            #card-text {
+                font-size: 1.35rem;
+                line-height: 1.35;
+            }
+            .title-font {
+                font-size: 2.5rem;
+            }
+        }
+    </style>
+</head>
+<body class="bg-[#9C1E2E] text-white min-h-screen dot-bg">
+    <div class="max-w-2xl mx-auto px-4 sm:px-6">
+
+        <!-- Header -->
+        <div class="p-4 sm:p-6 flex items-center justify-between border-b border-white/20">
+            <div class="flex items-center gap-3">
+                <div class="w-9 h-9 sm:w-10 sm:h-10 bg-white text-[#9C1E2E] rounded-2xl flex items-center justify-center text-2xl">🎭</div>
+                <div>
+                    <h1 class="title-font text-3xl sm:text-4xl font-bold tracking-tight">ВУЛЬГАРНО</h1>
+                    <p class="text-white/70 text-xs sm:text-sm -mt-1">для пари • 18+</p>
+                </div>
+            </div>
+            <div onclick="showRules()" class="cursor-pointer flex items-center gap-2 text-white/80 hover:text-white transition-colors text-sm sm:text-base">
+                <i class="fa-solid fa-circle-info"></i>
+                <span class="font-medium">ПРАВИЛА</span>
+            </div>
+        </div>
+
+        <!-- Game Container -->
+        <div id="game-screen" class="hidden">
+            <!-- Players -->
+            <div class="px-4 sm:px-6 pt-6">
+                <div class="flex justify-between items-center bg-white/10 backdrop-blur-md rounded-3xl p-4 mb-8">
+                    <div class="flex items-center gap-3">
+                        <div id="player1-avatar" class="w-9 h-9 sm:w-10 sm:h-10 bg-pink-400 rounded-2xl flex items-center justify-center text-xl">👨</div>
+                        <div>
+                            <div id="player1-name" class="font-semibold text-base sm:text-lg">Гравець 1</div>
+                            <div class="text-xs text-white/60">твій хід першим</div>
+                        </div>
+                    </div>
+                    <div class="h-8 w-px bg-white/30"></div>
+                    <div class="flex items-center gap-3">
+                        <div>
+                            <div id="player2-name" class="font-semibold text-base sm:text-lg text-right">Гравець 2</div>
+                            <div class="text-xs text-white/60 text-right">чекає</div>
+                        </div>
+                        <div id="player2-avatar" class="w-9 h-9 sm:w-10 sm:h-10 bg-purple-400 rounded-2xl flex items-center justify-center text-xl">👩</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Progress -->
+            <div class="px-4 sm:px-6 flex justify-center text-sm mb-6">
+                <div class="flex items-center gap-2 bg-white/10 backdrop-blur-md px-5 sm:px-6 py-3 rounded-3xl">
+                    <span class="font-medium">Картка</span>
+                    <span id="current-card-num" class="font-bold text-2xl">1</span>
+                    <span id="total-cards" class="text-white/60">з 20</span>
+                </div>
+            </div>
+
+            <!-- Current Card -->
+            <div id="card-container" class="px-4 sm:px-6 mb-8">
+                <div class="card bg-white text-[#9C1E2E] rounded-3xl p-6 sm:p-8 shadow-2xl min-h-[240px] sm:min-h-[260px] flex flex-col justify-center items-center text-center relative overflow-hidden">
+                    <div id="card-icon" class="text-6xl sm:text-7xl mb-6"></div>
+                    <div id="card-text" class="text-xl sm:text-2xl font-medium leading-tight"></div>
+                    <div class="absolute top-4 right-4 sm:top-6 sm:right-6 text-xs font-mono bg-white/90 text-[#9C1E2E] px-3 py-1 rounded-2xl">18+</div>
+                </div>
+            </div>
+
+            <!-- Answer Section -->
+            <div id="answer-section" class="px-4 sm:px-6">
+                <div id="turn-indicator" class="text-center mb-4 font-medium text-lg"></div>
+              
+                <div class="bg-white/10 backdrop-blur-md rounded-3xl p-5 sm:p-6 mb-6">
+                    <textarea id="answer-input" rows="3"
+                              class="w-full bg-transparent border border-white/30 focus:border-white/60 rounded-2xl p-4 text-white placeholder:text-white/40 outline-none resize-none text-base sm:text-lg"
+                              placeholder="Введи свою відповідь тут..."></textarea>
+                  
+                    <div class="flex justify-end mt-4">
+                        <button onclick="saveAnswer()"
+                                class="bg-white text-[#9C1E2E] px-8 sm:px-10 py-4 rounded-2xl font-semibold flex items-center gap-2 hover:scale-105 transition-all text-base sm:text-lg">
+                            <span id="save-btn-text">ЗБЕРЕГТИ ВІДПОВІДЬ</span>
+                            <i class="fa-solid fa-check"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Compare Button -->
+            <div id="compare-section" class="hidden px-4 sm:px-6">
+                <button onclick="compareAnswers()"
+                        class="w-full bg-gradient-to-r from-pink-400 to-purple-400 text-white py-5 sm:py-6 rounded-3xl text-lg sm:text-xl font-bold shadow-xl hover:shadow-2xl transition-all flex items-center justify-center gap-3">
+                    <i class="fa-solid fa-eye"></i>
+                    <span>ПОРІВНЯТИ ВІДПОВІДІ</span>
+                </button>
+            </div>
+
+            <!-- Answers Display -->
+            <div id="answers-display" class="hidden px-4 sm:px-6 space-y-6">
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="bg-white/10 backdrop-blur-md rounded-3xl p-4 sm:p-5">
+                        <div class="flex items-center gap-2 mb-2">
+                            <div id="p1-avatar-small" class="text-xl"></div>
+                            <div id="p1-name-small" class="font-medium"></div>
+                        </div>
+                        <div id="p1-answer" class="text-white/90 text-base sm:text-lg leading-tight min-h-[80px]"></div>
+                    </div>
+                    <div class="bg-white/10 backdrop-blur-md rounded-3xl p-4 sm:p-5">
+                        <div class="flex items-center gap-2 mb-2">
+                            <div id="p2-avatar-small" class="text-xl"></div>
+                            <div id="p2-name-small" class="font-medium"></div>
+                        </div>
+                        <div id="p2-answer" class="text-white/90 text-base sm:text-lg leading-tight min-h-[80px]"></div>
+                    </div>
+                </div>
+              
+                <div class="flex flex-col sm:flex-row gap-4">
+                    <button onclick="nextCard()"
+                            class="flex-1 bg-white/20 hover:bg-white/30 py-4 sm:py-5 rounded-3xl font-semibold text-base sm:text-lg">
+                        НАСТУПНА КАРТКА →
+                    </button>
+                    <button onclick="restartGame()"
+                            class="flex-1 bg-white/10 hover:bg-white/20 py-4 sm:py-5 rounded-3xl font-semibold text-base sm:text-lg">
+                        ГРАТИ ЗАНОВО
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Start Screen -->
+        <div id="start-screen">
+            <div class="px-6 sm:px-8 pt-10 sm:pt-12 pb-8 text-center">
+                <div class="mx-auto w-32 h-32 sm:w-40 sm:h-40 bg-white/10 backdrop-blur-3xl rounded-3xl flex items-center justify-center text-[110px] sm:text-[140px] mb-8 shadow-inner">🎁</div>
+                <h1 class="title-font text-4xl sm:text-5xl font-bold mb-2 tracking-tighter">ВУЛЬГАРНО</h1>
+                <p class="text-2xl text-white/80 mb-8">Еротична бліц-гра для пари</p>
+              
+                <div class="max-w-xs mx-auto bg-white/10 rounded-3xl p-6 text-left mb-10">
+                    <div class="flex justify-between text-sm mb-4">
+                        <div class="flex items-center gap-2"><i class="fa-solid fa-heart"></i> 50 карток</div>
+                        <div class="flex items-center gap-2"><i class="fa-solid fa-users"></i> 2 гравці</div>
+                    </div>
+                    <button onclick="startSetup()"
+                            class="w-full py-4 sm:py-5 bg-white text-[#9C1E2E] rounded-3xl text-xl sm:text-2xl font-bold hover:scale-105 transition-all">
+                        ПОЧАТИ ГРУ 🔥
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Setup Modal -->
+        <div id="setup-modal" onclick="if(event.target.id === 'setup-modal') hideSetup()" class="hidden fixed inset-0 bg-black/70 flex items-center justify-center z-50 p-4">
+            <div onclick="event.stopImmediatePropagation()" class="bg-white text-[#9C1E2E] rounded-3xl p-6 sm:p-8 max-w-sm w-full mx-auto">
+                <h2 class="text-2xl font-bold mb-6 text-center">Хто грає?</h2>
+                <div class="space-y-6">
+                    <div>
+                        <label class="block text-sm font-medium mb-2">Гравець 1 (перший)</label>
+                        <input id="p1-input" type="text" value="Він" class="w-full px-5 py-4 border-2 border-[#9C1E2E] rounded-2xl focus:outline-none text-lg">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium mb-2">Гравець 2</label>
+                        <input id="p2-input" type="text" value="Вона" class="w-full px-5 py-4 border-2 border-[#9C1E2E] rounded-2xl focus:outline-none text-lg">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium mb-3">Кількість карток</label>
+                        <div class="grid grid-cols-4 gap-2">
+                            <button onclick="selectQuestions(10)" class="question-btn py-3 rounded-2xl border-2 border-[#9C1E2E]/30 text-[#9C1E2E] text-sm font-medium">10</button>
+                            <button onclick="selectQuestions(20)" class="question-btn py-3 rounded-2xl bg-[#9C1E2E] text-white border-[#9C1E2E] text-sm font-medium">20</button>
+                            <button onclick="selectQuestions(30)" class="question-btn py-3 rounded-2xl border-2 border-[#9C1E2E]/30 text-[#9C1E2E] text-sm font-medium">30</button>
+                            <button onclick="selectQuestions(50)" class="question-btn py-3 rounded-2xl border-2 border-[#9C1E2E]/30 text-[#9C1E2E] text-sm font-medium">50</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="flex gap-3 mt-8">
+                    <button onclick="hideSetup()" class="flex-1 py-4 text-[#9C1E2E] border border-[#9C1E2E] rounded-2xl font-medium">СКАСУВАТИ</button>
+                    <button onclick="startGame()" class="flex-1 py-4 bg-[#9C1E2E] text-white rounded-2xl font-semibold">РОЗПОЧАТИ!</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Rules Modal -->
+        <div id="rules-modal" onclick="if(event.target.id === 'rules-modal') hideRules()" class="hidden fixed inset-0 bg-black/70 flex items-center justify-center z-50 p-4">
+            <div onclick="event.stopImmediatePropagation()" class="bg-white text-[#9C1E2E] rounded-3xl p-6 sm:p-8 max-w-md w-full mx-auto max-h-[90vh] overflow-auto">
+                <h2 class="text-3xl font-bold mb-6 text-center title-font">Як грати у «ВульГарно»</h2>
+                <div class="space-y-6 text-base leading-relaxed">
+                    <div class="flex gap-4"><div class="font-mono text-4xl font-bold text-[#9C1E2E]/30">1</div><div>Витягни картку</div></div>
+                    <div class="flex gap-4"><div class="font-mono text-4xl font-bold text-[#9C1E2E]/30">2</div><div>Гравець 1 пише відповідь першим</div></div>
+                    <div class="flex gap-4"><div class="font-mono text-4xl font-bold text-[#9C1E2E]/30">3</div><div>Гравець 2 пише свою відповідь</div></div>
+                    <div class="flex gap-4"><div class="font-mono text-4xl font-bold text-[#9C1E2E]/30">4</div><div>Натисни «ПОРІВНЯТИ ВІДПОВІДІ»</div></div>
+                    <div class="flex gap-4"><div class="font-mono text-4xl font-bold text-[#9C1E2E]/30">5</div><div>Обговоріть і смійтеся ❤️</div></div>
+                </div>
+                <button onclick="hideRules()" class="mt-8 w-full py-5 bg-[#9C1E2E] text-white rounded-3xl">ЗРОЗУМІЛО, ГРАЄМО!</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let cards = [
+            {"id":1,"text":"Ерогенна зона твоєї коханої людини це…","icon":"👙"},{"id":2,"text":"Розмір має значення?","icon":"🔗"},{"id":3,"text":"Опиши одним словом статевий орган партнера(-ки)","icon":"🔥"},
+            {"id":4,"text":"Який твій улюблений жанр у порно?","icon":"📽️"},{"id":5,"text":"Яку позу ти вважаєш нашою «фірмовою»?","icon":"🦸"},
+            {"id":6,"text":"ЧЖЧ чи ЖЧЖ?","icon":"👗"},{"id":7,"text":"Де ти найбільше любиш, щоб тебе цілували?","icon":"💋"},
+            {"id":8,"text":"Яка твоя найсміливіша сексуальна фантазія?","icon":"🌟"},{"id":9,"text":"Що ти хочеш зі мною зробити прямо зараз?","icon":"🔥"},
+            {"id":10,"text":"Яка частина мого тіла тебе заводить найбільше?","icon":"🧍"},{"id":11,"text":"Був(-ла) ти коли-небудь у громадському місці?","icon":"🚫"},
+            {"id":12,"text":"Яка рольова гра тебе найбільше збуджує?","icon":"🎭"},{"id":13,"text":"Секс без прелюдії — це…","icon":"⏱️"},
+            {"id":14,"text":"Найгучніший стогін, який ти чула(-в) від мене?","icon":"😮"},{"id":15,"text":"Що ти хочеш спробувати зі мною в перший раз?","icon":"⭐"},
+            {"id":16,"text":"Яка твоя улюблена секс-іграшка?","icon":"🛠️"},{"id":17,"text":"Де ти хочеш зайнятися сексом наступного разу?","icon":"🌍"},
+            {"id":18,"text":"Що я роблю язиком, від чого ти тремтиш?","icon":"👅"},{"id":19,"text":"Найдивніша річ, яка тебе коли-небудь збуджувала?","icon":"❓"},
+            {"id":20,"text":"Любиш, коли тебе контролюють чи контролюєш ти?","icon":"🔗"},{"id":21,"text":"Яка частина сексу тобі подобається найбільше: перед, під час чи після?","icon":"🔄"},
+            {"id":22,"text":"Хочеш подивитися порно разом зі мною?","icon":"📺"},{"id":23,"text":"Найкращий комплімент, який я тобі казав(-ла) під час сексу?","icon":"❤️"},
+            {"id":24,"text":"Що ти робиш, щоб мене збудити?","icon":"🔥"},{"id":25,"text":"Секс уранці чи ввечері?","icon":"🌅"},
+            {"id":26,"text":"Який запах мого тіла тебе заводить?","icon":"👃"},{"id":27,"text":"Хочеш спробувати БДСМ-елементи?","icon":"⛓️"},
+            {"id":28,"text":"Що я можу зробити, щоб ти кінчила(-в) швидше?","icon":"⚡"},{"id":29,"text":"Твій найсмішніший сексуальний фейл?","icon":"😂"},
+            {"id":30,"text":"Що ти хочеш, щоб я сказав(-ла) тобі під час сексу?","icon":"💬"},{"id":31,"text":"Яка твоя найулюбленіша частина мого тіла для поцілунків?","icon":"💋"},
+            {"id":32,"text":"Що ти хочеш зробити зі мною язиком прямо зараз?","icon":"👅"},{"id":33,"text":"Любиш повільний секс чи швидкий і жорсткий?","icon":"⏳"},
+            {"id":34,"text":"Яке твоє найгарячіше спогад про наш секс?","icon":"🔥"},{"id":35,"text":"Хочеш, щоб я тебе зв’язав(-ла) чи зав’язав(-ла) очі?","icon":"🔗"},
+            {"id":36,"text":"Де на моєму тілі ти хочеш залишити слід?","icon":"💋"},{"id":37,"text":"Який звук, який я видаю, тебе найбільше збуджує?","icon":"😮"},
+            {"id":38,"text":"Секс при світлі чи в темряві?","icon":"💡"},{"id":39,"text":"Що ти ніколи не наважувався(-лась) мені сказати в ліжку?","icon":"💬"},
+            {"id":40,"text":"Яка поза з Камасутри ти хочеш спробувати зі мною?","icon":"🧘"},{"id":41,"text":"Любиш, коли я розмовляю брудно?","icon":"👅"},
+            {"id":42,"text":"Яке твоє найсміливіше бажання, яке ми ще не здійснили?","icon":"🌟"},{"id":43,"text":"Де ти хочеш зайнятися сексом поза домом?","icon":"🚗"},
+            {"id":44,"text":"Що я роблю руками, від чого ти тремтиш?","icon":"🖐️"},{"id":45,"text":"Хочеш записати наше відео?","icon":"📹"},
+            {"id":46,"text":"Яка ерогенна зона на твоєму тілі, про яку я ще не знаю?","icon":"🧍"},{"id":47,"text":"Любиш, коли мене дивляться інші (в уяві)?","icon":"👀"},
+            {"id":48,"text":"Що ти хочеш, щоб я зробив(-ла) тобі язиком нижче пояса?","icon":"🔥"},{"id":49,"text":"Який комплімент під час сексу ти хочеш почути від мене?","icon":"❤️"},
+            {"id":50,"text":"Після цієї гри ми обов’язково…","icon":"❤️"}
+        ];
+
+        let currentCardIndex = 0;
+        let deck = [];
+        let currentCard = null;
+        let player1Name = "Він";
+        let player2Name = "Вона";
+        let player1Answer = "";
+        let player2Answer = "";
+        let currentTurn = 1;
+        let totalQuestions = 20;
+
+        function selectQuestions(num) {
+            totalQuestions = num;
+            document.querySelectorAll('.question-btn').forEach(btn => {
+                if (parseInt(btn.textContent) === num) {
+                    btn.classList.add('bg-[#9C1E2E]', 'text-white', 'border-[#9C1E2E]');
+                    btn.classList.remove('border-[#9C1E2E]/30', 'text-[#9C1E2E]');
+                } else {
+                    btn.classList.remove('bg-[#9C1E2E]', 'text-white', 'border-[#9C1E2E]');
+                    btn.classList.add('border-[#9C1E2E]/30', 'text-[#9C1E2E]');
+                }
+            });
+        }
+
+        function shuffleDeck() {
+            deck = [...cards].sort(() => Math.random() - 0.5);
+            deck = deck.slice(0, totalQuestions);
+            currentCardIndex = 0;
+        }
+
+        function clearAnswerField() {
+            const textarea = document.getElementById('answer-input');
+            if (textarea) textarea.value = '';
+        }
+
+        function resetAllSections() {
+            document.getElementById('answer-section').classList.add('hidden');
+            document.getElementById('compare-section').classList.add('hidden');
+            document.getElementById('answers-display').classList.add('hidden');
+        }
+
+        function showCard() {
+            if (currentCardIndex >= deck.length) {
+                endGame();
+                return;
+            }
+
+            currentCard = deck[currentCardIndex];
+            document.getElementById('card-icon').innerHTML = currentCard.icon;
+            document.getElementById('card-text').innerHTML = currentCard.text;
+
+            player1Answer = "";
+            player2Answer = "";
+            currentTurn = 1;
+
+            clearAnswerField();
+            resetAllSections();
+
+            document.getElementById('answer-section').classList.remove('hidden');
+            updateTurnIndicator();
+            updateProgress();
+        }
+
+        function updateProgress() {
+            document.getElementById('current-card-num').textContent = currentCardIndex + 1;
+            document.getElementById('total-cards').textContent = `з ${totalQuestions}`;
+        }
+
+        function updateTurnIndicator() {
+            const indicator = document.getElementById('turn-indicator');
+            if (currentTurn === 1) {
+                indicator.innerHTML = `<span class="text-pink-300">${player1Name}</span>, твоя відповідь:`;
+                document.getElementById('save-btn-text').textContent = 'ЗБЕРЕГТИ (ГРАВЕЦЬ 1)';
+            } else {
+                indicator.innerHTML = `<span class="text-purple-300">${player2Name}</span>, твоя відповідь:`;
+                document.getElementById('save-btn-text').textContent = 'ЗБЕРЕГТИ (ГРАВЕЦЬ 2)';
+            }
+        }
+
+        function saveAnswer() {
+            const input = document.getElementById('answer-input').value.trim();
+            if (!input) {
+                alert("Будь ласка, введи відповідь! 😊");
+                return;
+            }
+
+            if (currentTurn === 1) {
+                player1Answer = input;
+                currentTurn = 2;
+                clearAnswerField();
+                updateTurnIndicator();
+            } else {
+                player2Answer = input;
+                document.getElementById('answer-section').classList.add('hidden');
+                document.getElementById('compare-section').classList.remove('hidden');
+            }
+        }
+
+        function compareAnswers() {
+            document.getElementById('compare-section').classList.add('hidden');
+            const display = document.getElementById('answers-display');
+            display.classList.remove('hidden');
+
+            document.getElementById('p1-avatar-small').innerHTML = '👨';
+            document.getElementById('p1-name-small').textContent = player1Name;
+            document.getElementById('p1-answer').innerHTML = player1Answer || '<span class="opacity-40">Немає відповіді</span>';
+
+            document.getElementById('p2-avatar-small').innerHTML = '👩';
+            document.getElementById('p2-name-small').textContent = player2Name;
+            document.getElementById('p2-answer').innerHTML = player2Answer || '<span class="opacity-40">Немає відповіді</span>';
+        }
+
+        function nextCard() {
+            currentCardIndex++;
+            showCard();
+        }
+
+        function startSetup() {
+            document.getElementById('start-screen').classList.add('hidden');
+            document.getElementById('setup-modal').classList.remove('hidden');
+            selectQuestions(20);
+        }
+
+        function hideSetup() {
+            document.getElementById('setup-modal').classList.add('hidden');
+            document.getElementById('start-screen').classList.remove('hidden');
+        }
+
+        function startGame() {
+            player1Name = document.getElementById('p1-input').value.trim() || "Він";
+            player2Name = document.getElementById('p2-input').value.trim() || "Вона";
+
+            document.getElementById('player1-name').textContent = player1Name;
+            document.getElementById('player2-name').textContent = player2Name;
+
+            hideSetup();
+            document.getElementById('start-screen').classList.add('hidden');
+            document.getElementById('game-screen').classList.remove('hidden');
+
+            shuffleDeck();
+            showCard();
+        }
+
+        function showRules() { 
+            document.getElementById('rules-modal').classList.remove('hidden'); 
+        }
+        function hideRules() { 
+            document.getElementById('rules-modal').classList.add('hidden'); 
+        }
+
+        function endGame() {
+            alert("🎉 Вітаємо! Ви пройшли всю колоду! 🔥\n\nМожете почати гру заново.");
+            restartGame();
+        }
+
+        function restartGame() {
+            location.reload();
+        }
+
+        window.onload = function() {
+            console.log('%cВульГарно — повністю адаптивна версія завантажена! ❤️', 'color:#ff0066; font-size:18px; font-weight:bold');
+        };
+    </script>
+</body>
+</html>

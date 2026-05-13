@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Пожежа 🔥 Настільна гра в ліжку</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Impact:wght@400;700&display=swap');
+        :root { --fire: #ff3d00; }
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body {
+            font-family: 'Impact', system-ui, sans-serif;
+            background: linear-gradient(135deg, #1a0000, #330000);
+            color: white;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        header {
+            background: linear-gradient(to right, #8b0000, #ff3d00);
+            padding: 20px 15px;
+            text-align: center;
+            box-shadow: 0 0 30px rgba(255,61,0,0.8);
+        }
+        .logo { 
+            font-size: 2.2rem; 
+            letter-spacing: 4px; 
+            text-shadow: 0 0 25px #ff9900; 
+            animation: flameText 2s infinite alternate; 
+        }
+        @keyframes flameText { 
+            0% { text-shadow: 0 0 15px #ff9900; } 
+            100% { text-shadow: 0 0 30px #ff3d00; } 
+        }
+        
+        .card {
+            width: 100%;
+            max-width: 440px;
+            aspect-ratio: 440 / 640;
+            margin: 30px auto;
+            background: linear-gradient(180deg, #111, #000);
+            border: 14px solid #fff;
+            border-radius: 25px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 25px 50px rgba(255,61,0,0.8);
+            cursor: pointer;
+        }
+        .card::before {
+            content: '';
+            position: absolute;
+            top: -50%; left: -50%;
+            width: 200%; height: 200%;
+            background: radial-gradient(circle, rgba(255, 193, 7, 0.45) 20%, transparent 70%);
+            animation: flameRotate 12s linear infinite;
+            opacity: 0.65;
+        }
+        @keyframes flameRotate { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+        .card-content { 
+            padding: 35px 25px; 
+            height: 100%; 
+            display: flex; 
+            flex-direction: column; 
+            text-align: center; 
+            position: relative; 
+            z-index: 2; 
+        }
+        .upper { color: #ff69b4; font-size: 1.25rem; line-height: 1.5; min-height: 140px; }
+        .title { font-size: 2.2rem; margin: 20px 0; text-shadow: 0 0 20px #ff3d00; flex: 1; }
+        .lower { color: #4da6ff; font-size: 1.2rem; line-height: 1.5; min-height: 140px; }
+        .symbols { 
+            position: absolute; 
+            bottom: 25px; 
+            left: 25px; 
+            right: 25px; 
+            display: flex; 
+            justify-content: space-between; 
+            font-size: 2.5rem; 
+        }
+
+        @media (max-width: 640px) {
+            .logo { font-size: 1.8rem; }
+            .card { border-width: 10px; }
+            .upper, .lower { font-size: 1.1rem; min-height: 110px; }
+            .title { font-size: 1.85rem; }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="logo">ПОЖЕЖА 🔥</div>
+        <p style="font-size:1.3rem; margin-top:6px;">НАСТІЛЬНА ГРА В ЛІЖКУ • 18+</p>
+    </header>
+
+    <div class="container max-w-[1100px] mx-auto px-4 py-6">
+        <!-- Start Menu -->
+        <div id="startMenu" class="menu flex flex-col items-center gap-6">
+            <h2 class="text-[#ffcc99] text-2xl mb-2 text-center">Оберіть кількість карток</h2>
+            <select id="cardCount" class="w-full max-w-xs text-center bg-[#ff3d00] text-white border-none py-5 px-8 text-2xl rounded-3xl cursor-pointer shadow-xl">
+                <option value="10">10 карток</option>
+                <option value="20">20 карток</option>
+                <option value="30" selected>30 карток</option>
+                <option value="50">50 карток</option>
+                <option value="75">75 карток (повна колода)</option>
+            </select>
+            <button onclick="startGame()" class="w-full max-w-xs py-6 text-2xl font-bold rounded-3xl shadow-xl">▶ Почати гру</button>
+            <button onclick="showRules()" class="w-full max-w-xs py-5 text-xl bg-[#333] rounded-3xl">Правила гри</button>
+        </div>
+
+        <!-- Game Area -->
+        <div id="gameArea" class="hidden">
+            <div class="controls text-center mb-8">
+                <div class="score flex justify-center gap-12 text-2xl mb-4">
+                    <div>Вона: <span id="scoreHer" class="text-[#ff69b4]">0</span> 🔥</div>
+                    <div>Він: <span id="scoreHim" class="text-[#4da6ff]">0</span> 🔥</div>
+                </div>
+                <div class="timer flex flex-col items-center gap-2 text-2xl">
+                    Таймер: <span id="timerDisplay" class="font-mono text-[#ffcc99]">03:00</span>
+                    <div class="flex gap-3 justify-center">
+                        <button onclick="toggleTimer()" class="px-6 py-2 bg-white/20 hover:bg-white/30 rounded-3xl text-base">⏱ Старт / Пауза</button>
+                        <button onclick="resetTimer()" class="px-6 py-2 bg-white/20 hover:bg-white/30 rounded-3xl text-base">Скинути</button>
+                    </div>
+                </div>
+                <div class="flex justify-center gap-4 mt-6">
+                    <button onclick="addPoint('her')" class="flex-1 max-w-[180px] bg-[#ff69b4] py-4 text-xl rounded-3xl">+1 для неї</button>
+                    <button onclick="addPoint('him')" class="flex-1 max-w-[180px] bg-[#4da6ff] py-4 text-xl rounded-3xl">+1 для нього</button>
+                </div>
+            </div>
+
+            <!-- Картка -->
+            <div class="card mx-auto" id="gameCard" onclick="drawCard()">
+                <div class="card-content" id="cardContent">
+                    <div style="height:100%; display:flex; align-items:center; justify-content:center; font-size:2rem; opacity:0.85; text-align:center; padding:20px;">
+                        Натисни на картку, щоб витягнути 🔥
+                    </div>
+                </div>
+            </div>
+
+            <div class="text-center mt-8">
+                <button onclick="drawCard()" class="w-full max-w-xs mx-auto py-6 text-2xl font-bold rounded-3xl shadow-xl">Наступна картка 🔥</button>
+                <p id="counter" class="mt-6 text-xl text-[#ffcc99]"></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Rules Modal -->
+    <div id="rulesModal" onclick="if(event.target.id==='rulesModal')hideRules()" 
+         class="hidden fixed inset-0 bg-black/95 flex items-center justify-center z-[1000] p-4">
+        <div onclick="event.stopImmediatePropagation()" 
+             class="max-w-[700px] w-full bg-[#111] p-8 sm:p-10 rounded-3xl border-8 border-[#ff3d00] text-center">
+            <h2 class="text-[#ff3d00] text-3xl mb-8">Правила гри «Пожежа»</h2>
+            <p class="text-xl leading-relaxed mb-8">
+                Зверху — завдання <strong>для неї</strong> (♀)<br>
+                Знизу — завдання <strong>для нього</strong> (♂)<br><br>
+                Виконуйте по черзі • Ставте бали • Таймер 3 хвилини<br>
+                Грайте скільки завгодно — поки не згорите 🔥
+            </p>
+            <button onclick="hideRules()" class="w-full py-6 bg-[#ff3d00] text-white text-2xl rounded-3xl">Закрити</button>
+        </div>
+    </div>
+
+    <script>
+ const cards = [
+    {title:"ДИВОГЛЯДКИ", upper:"Подрочи його член, дивлячись йому прямо в очі", lower:"Мастурбуй її клітор пальцями, дивлячись їй прямо в очі"},
+    {title:"КУБИК РУБІКА", upper:"Лягай на спинку, нехай він стане раком над тобою, і подрочи йому в такій позі", lower:"Сядь навпроти, введи пальчики в її киску і тримай, цілуючи шию та груди"},
+    {title:"ТОЧКА G", upper:"Знайди його точку простати трохи нижче мошонки та ніжно помасажуй її", lower:"Знайди її точку G і масуй пальцями рухом «come here»"},
+    {title:"ЩАСЛИВИЙ ДЗВІНОК", upper:"Зателефонуй будь-кому і продовжуй робити йому мінет під час розмови", lower:"Зателефонуй контакту, який вона обере, і розмовляй, поки вона робить тобі мінет"},
+    {title:"ХТО ЗВЕРХУ?", upper:"Сядь зверху на його член, притиснутий до живота, і трись об нього мокрою кискою", lower:"Встав свій член між її грудьми, нехай вона їх зіжме і дрочить"},
+    {title:"ОЛІНКЛЮЗІВ", upper:"Візьми головку в ротик, дрочи рукою і пести яєчка язиком", lower:"Язичком інтенсивно пести її клітор, а пальцем ніжно входь у киску"},
+    {title:"ГЛИБОКИЙ ДИХ", upper:"Візьми його член якомога глибше в горло і потримай 10 секунд", lower:"Тримай її за волосся і повільно, глибоко входь у ротик"},
+    {title:"69 НАВИВОРІТ", upper:"Ляж на спину головою до його ніг і роби мінет, поки він тебе лиже", lower:"Ляж на спину, нехай вона сяде зверху обличчям до твого члена"},
+    {title:"СЛІПИЙ ПОДАРУНОК", upper:"Зроби йому мінет з зав’язаними очима", lower:"Зав’яжи їй очі і доведи її до оргазму тільки язиком"},
+    {title:"ПАЛЬЧИКИ ФЕЇ", upper:"Введи три пальчики в себе і мастурбуй перед ним", lower:"Введи три пальчики в неї і масуй точку G, одночасно лижучи клітор"},
+    {title:"БАЛКОННИЙ ЖАР", upper:"Зроби йому мінет на балконі або біля вікна", lower:"Трахай її ззаду, тримаючи за перила"},
+    {title:"ЕДГІНГ КОРОЛЕВИ", upper:"Доведи його до межі оргазму 4 рази і зупиняйся", lower:"Доведи її до межі оргазму 4 рази і зупиняйся"},
+    {title:"ГРУДНИЙ СЕКС", upper:"Затисни його член між своїми грудьми і дрочи", lower:"Трахай її між грудьми"},
+    {title:"ПОЦІЛУНКИ ВНИЗУ", upper:"Цілуй, лижи і смокчи його яєчка та промежину", lower:"Лижи її клітор повільними круговими рухами"},
+    {title:"СПІНАЛЬНА СТІНА", upper:"Притисни його до стіни і зроби мінет на колінах", lower:"Притисни її до стіни і трахай стоячи"},
+    {title:"ЯЗИЧКОВИЙ МАРАФОН", upper:"5 хвилин безперервно роби йому мінет", lower:"5 хвилин безперервно лижи її киску"},
+    {title:"РУЧНА РОБОТА", upper:"Дрочи його член двома руками з великою кількістю слини", lower:"Мастурбуй її двома пальцями і клітор одночасно"},
+    {title:"НА КОЛІНАХ", upper:"Зроби класичний мінет на колінах, дивлячись йому в очі", lower:"Тримай її за волосся і контролюй темп"},
+    {title:"ЗАДНІЙ ВХІД", upper:"Стимулюй його простату пальцем під час мінету", lower:"Ніжно масуй її задній вхід пальцем під час куні"},
+    {title:"КЛІТОРНИЙ ВИБІР", upper:"Мастурбуй свій клітор перед ним повільно і спокусливо", lower:"Мастурбуй її клітор пальцями на максимальній швидкості"},
+    {title:"СТРИПТИЗ + МІНЕТ", upper:"Зроби повільний стриптиз, а потім відразу сідай на член ротом", lower:"Нехай вона зробить стриптиз, а потім сядь їй на лице"},
+    {title:"ПОЗА ЛОТОС", upper:"Сядь на нього в позу лотоса і повільно рухай стегнами", lower:"Сядь в позу лотоса і входь у неї глибоко"},
+    {title:"РЕВЕРС КАУГЕРЛ", upper:"Сядь на нього спиною і контролюй глибину та швидкість", lower:"Посади її зверху спиною і контролюй рухи, шльопаючи по сідницях"},
+    {title:"69 КЛАСИКА", upper:"Класична 69 — ти зверху", lower:"Класична 69 — ти знизу"},
+    {title:"МАСАЖ ПРОМЕЖИНИ", upper:"Масуй і лижи його промежину та яєчка", lower:"Масуй і лижи її промежину та клітор"},
+    {title:"ЗАМОРОЗКА", upper:"Візьми кубик льоду в рот і роби йому мінет", lower:"Візьми кубик льоду в рот і лижи її киску"},
+    {title:"НА СТОЛІ", upper:"Поклади його на стіл і сідай йому на лице", lower:"Поклади її на стіл і трахай сильно"},
+    {title:"У ДУШІ", upper:"У душі опустися на коліна і зроби мокрий мінет", lower:"У душі притисни її до стіни і трахай стоячи"},
+    {title:"ШПАГАТ", upper:"Максимально розведи ноги і мастурбуй себе перед ним", lower:"Розведи її ноги максимально широко і лижи глибоко"},
+    {title:"ДОГГІ З ЗАХВАТОМ", upper:"Стань раком і активно рухайся назад на його члені", lower:"Постав її раком, тримай за волосся і трахай сильно"},
+    {title:"НАЙКРАЩИЙ МІНЕТ", upper:"Зроби йому найкращий мінет у його житті", lower:"Зроби їй найкращий куні у її житті"},
+    {title:"СКУЇРТ ЧЕЛЕНДЖ", upper:"Мастурбуй себе до сквірту", lower:"Доведи її до сквірту пальцями і язиком"},
+    {title:"ТЕЛЕФОННИЙ СЕКС", upper:"Розмовляй по телефону, одночасно роблячи йому мінет", lower:"Трахай її і розмовляй по телефону"},
+    {title:"КОРОЛЕВА", upper:"10 хвилин повністю командуй ним і кажи, що робити", lower:"10 хвилин повністю командуй нею"},
+    {title:"ПОВІЛЬНИЙ ТАНЕЦЬ", upper:"Повільний і чуттєвий секс зверху", lower:"Повільний чуттєвий секс у місіонерській позі"},
+    {title:"ШВИДКИЙ ВИБУХ", upper:"Жорстко і швидко скачи на ньому", lower:"Жорстко і швидко трахай її"},
+    {title:"НЕЖНІСТЬ", upper:"Повільно цілуй усе його тіло, починаючи знизу", lower:"Повільно цілуй усе її тіло, починаючи знизу"},
+    {title:"МУЛЬТИОРГАЗМ", upper:"Доведи себе до кількох оргазмів поспіль", lower:"Доведи її до кількох оргазмів поспіль"},
+    {title:"АНАЛЬНІ ІГРИ", upper:"Введи пальчик у свій задній вхід під час мінету", lower:"Ніжно стимулюй її задній вхід пальцем"},
+    {title:"ГРУДИ + РОТ", upper:"Дрочи його член між грудьми, смокчи головку", lower:"Смокчи її соски і одночасно трахай пальцями"},
+    {title:"НА ЧЕТВЕРЕНЬКАХ", upper:"Стань раком і вигни спину", lower:"Постав її раком і входь глибоко"},
+    {title:"ЯЗИК + ПАЛЬЦІ", upper:"Лижи його член і одночасно вводь пальці собі", lower:"Лижи її клітор і вводь пальці"},
+    {title:"ПОДАРУНОК", upper:"Зроби йому сюрприз — доведи до потужного оргазму", lower:"Зроби їй сюрприз — доведи до потужного оргазму"},
+    {title:"ФІНАЛЬНИЙ БОС", upper:"Доведи його до оргазму, одночасно кінчаючи сама", lower:"Доведи її до оргазму, одночасно кінчаючи разом"},
+    {title:"ЛОЖКИ", upper:"Ляжте ложками і рухайся на його члені", lower:"Ляжте ложками і входь у неї ззаду"},
+    {title:"МІСІОНЕР З НІЖКАМИ", upper:"Ляж на спину, підніми ноги високо і контролюй глибину", lower:"Поклади її ноги собі на плечі і трахай глибоко"},
+    {title:"НОГИ НА ПЛЕЧАХ", upper:"Поклади ноги йому на плечі і стогни голосно", lower:"Поклади її ноги собі на плечі і входь максимально глибоко"},
+    {title:"СТІНА", upper:"Притисни його до стіни і зроби жорсткий мінет", lower:"Притисни її до стіни і трахай стоячи"},
+    {title:"ВАННА", upper:"У ванні сядь зверху і повільно рухайся", lower:"У ванні трахай її зверху"},
+    {title:"ФІНГЕРІНГ МАРАФОН", upper:"10 хвилин безперервно мастурбуй себе пальцями", lower:"10 хвилин безперервно мастурбуй її пальцями"},
+    {title:"ПОЦІЛУНКИ З ЧЛЕНОМ", upper:"Цілуй і лижи його член по всій довжині", lower:"Цілуй і лижи її клітор та губи"},
+    {title:"РАБИНА", upper:"Виконуй всі його команди 10 хвилин", lower:"Виконуй всі її команди 10 хвилин"},
+    {title:"НА ПІДВІКОННІ", upper:"Сядь на підвіконня, розведи ноги і мастурбуй перед ним", lower:"Посади її на підвіконня, розведи ніжки і зроби куні"},
+    {title:"ШПАГАТИ", upper:"Зроби шпагат або максимально розведи ноги", lower:"Тримай її ніжки в шпагаті і входь глибоко"},
+    {title:"ГРУДНИЙ МАСАЖ", upper:"Масуй його член своїми грудьми", lower:"Масуй її груди і соски язиком"},
+    {title:"ТАЄМНИЙ СЕКС", upper:"Зроби йому мінет у ризикованому місці", lower:"Зроби їй куні у ризикованому місці"},
+    {title:"ПОЖЕЖА", upper:"Вільна картка — зроби те, що найбільше хочеш прямо зараз", lower:"Вільна картка — зроби те, що найбільше хочеш прямо зараз"}
+];
+
+        let currentDeck = [];
+        let drawn = 0;
+        let scoreHer = 0;
+        let scoreHim = 0;
+        let timerInterval = null;
+        let timeLeft = 180;
+        let selectedCount = 30;
+
+        function startGame() {
+            selectedCount = parseInt(document.getElementById('cardCount').value);
+            currentDeck = [...cards].sort(() => Math.random() - 0.5).slice(0, selectedCount);
+            drawn = 0;
+            scoreHer = 0;
+            scoreHim = 0;
+            timeLeft = 180;
+            document.getElementById('startMenu').style.display = 'none';
+            document.getElementById('gameArea').style.display = 'block';
+            document.getElementById('scoreHer').textContent = 0;
+            document.getElementById('scoreHim').textContent = 0;
+            resetTimer();
+            document.getElementById('cardContent').innerHTML = `<div style="height:100%; display:flex; align-items:center; justify-content:center; font-size:2rem; opacity:0.85; text-align:center;">Натисни на картку 🔥</div>`;
+        }
+
+        function drawCard() {
+            if (currentDeck.length === 0) {
+                alert("Колода закінчилася! 🔥 Ти згорів!");
+                return;
+            }
+            const card = currentDeck.pop();
+            drawn++;
+            document.getElementById('counter').innerHTML = `Витягнуто: <strong>${drawn} / ${selectedCount}</strong> карток`;
+
+            const content = document.getElementById('cardContent');
+            content.innerHTML = `
+                <div class="card-content">
+                    <div class="upper">♀ ${card.upper}</div>
+                    <div class="title">${card.title}</div>
+                    <div class="lower">♂ ${card.lower}</div>
+                    <div class="symbols">
+                        <span style="color:#ff69b4;">♀</span>
+                        <span style="color:#4da6ff;">♂</span>
+                    </div>
+                </div>
+            `;
+        }
+
+        function addPoint(player) {
+            if (player === 'her') {
+                scoreHer++; document.getElementById('scoreHer').textContent = scoreHer;
+            } else {
+                scoreHim++; document.getElementById('scoreHim').textContent = scoreHim;
+            }
+        }
+
+        function toggleTimer() {
+            if (timerInterval) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+            } else {
+                timerInterval = setInterval(() => {
+                    timeLeft--;
+                    const min = Math.floor(timeLeft / 60);
+                    const sec = timeLeft % 60;
+                    document.getElementById('timerDisplay').textContent = `${min.toString().padStart(2,'0')}:${sec.toString().padStart(2,'0')}`;
+                    if (timeLeft <= 0) {
+                        clearInterval(timerInterval);
+                        alert("Час вийшов! 🔥");
+                    }
+                }, 1000);
+            }
+        }
+
+        function resetTimer() {
+            if (timerInterval) clearInterval(timerInterval);
+            timerInterval = null;
+            timeLeft = 180;
+            document.getElementById('timerDisplay').textContent = "03:00";
+        }
+
+        function showRules() {
+            document.getElementById('rulesModal').style.display = 'flex';
+        }
+        function hideRules() {
+            document.getElementById('rulesModal').style.display = 'none';
+        }
+    </script>
+</body>
+</html>

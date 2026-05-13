@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>МІЖ НАМИ • 150 запитань</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css" rel="stylesheet">
+  <style>
+    body { 
+      background: linear-gradient(135deg, #1a0f1f, #3a1a2f); 
+      font-family: system-ui, sans-serif; 
+    }
+    .card { 
+      transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1); 
+    }
+    .card:hover { 
+      transform: scale(1.04) rotate(1deg); 
+    }
+    .tab-active { 
+      background-color: #ec4899 !important; 
+      color: white; 
+      box-shadow: 0 0 15px #ec4899; 
+    }
+    #timer { 
+      font-size: 2.5rem; 
+      font-weight: bold; 
+    }
+    .modal { 
+      animation: fadeIn 0.3s ease; 
+    }
+    @keyframes fadeIn { 
+      from { opacity: 0; transform: scale(0.95); } 
+      to { opacity: 1; transform: scale(1); } 
+    }
+
+    /* Додаткові стилі для ще кращої адаптивності */
+    @media (max-width: 640px) {
+      #timer {
+        font-size: 2rem;
+      }
+      .card {
+        min-height: 320px;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen text-white">
+  <div class="max-w-4xl mx-auto p-4 sm:p-6">
+
+    <div class="text-center py-6 sm:py-8">
+      <h1 class="text-4xl sm:text-5xl lg:text-6xl font-bold text-pink-500 tracking-wider">МІЖ НАМИ</h1>
+      <p class="text-pink-300 mt-2 text-lg sm:text-xl">150 інтимних запитань про таємне ❤️</p>
+      <div class="mt-4 flex flex-wrap justify-center gap-3 sm:gap-6 text-sm">
+        <div id="progressContainer" class="bg-black/40 px-4 sm:px-5 py-2 rounded-2xl flex items-center gap-2">
+          <span class="font-medium">Пройдено:</span>
+          <span id="progress" class="font-bold text-pink-400">0</span>
+          <span class="text-pink-300">/</span>
+          <span id="totalSelected" class="font-bold text-pink-400">150</span>
+        </div>
+        <button onclick="showNameModal()" class="bg-black/40 hover:bg-pink-900/50 px-4 sm:px-5 py-2 rounded-2xl flex items-center gap-2 text-pink-300 hover:text-white text-sm sm:text-base">
+          <i class="fas fa-users"></i>
+          <span id="playersHeader">Гравець 1 • Гравець 2</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Таб категорій – адаптивний wrap і менші кнопки на мобільних -->
+    <div class="flex flex-wrap gap-2 justify-center mb-6 sm:mb-8">
+      <button onclick="filterCategory(null)" class="tab px-4 py-2.5 sm:px-5 sm:py-3 rounded-full bg-white/10 hover:bg-white/20 text-sm sm:text-base tab-active">Усі</button>
+      <button onclick="filterCategory('Без табу')" class="tab px-4 py-2.5 sm:px-5 sm:py-3 rounded-full bg-white/10 hover:bg-white/20 text-sm sm:text-base">Без табу</button>
+      <button onclick="filterCategory('Близькість')" class="tab px-4 py-2.5 sm:px-5 sm:py-3 rounded-full bg-white/10 hover:bg-white/20 text-sm sm:text-base">Близькість</button>
+      <button onclick="filterCategory('Солодкі примхи')" class="tab px-4 py-2.5 sm:px-5 sm:py-3 rounded-full bg-white/10 hover:bg-white/20 text-sm sm:text-base">Солодкі примхи</button>
+      <button onclick="filterCategory('У ліжку')" class="tab px-4 py-2.5 sm:px-5 sm:py-3 rounded-full bg-white/10 hover:bg-white/20 text-sm sm:text-base">У ліжку</button>
+      <button onclick="filterCategory('Між тобою і мною')" class="tab px-4 py-2.5 sm:px-5 sm:py-3 rounded-full bg-white/10 hover:bg-white/20 text-sm sm:text-base">Між нами</button>
+    </div>
+
+    <div class="text-center mb-4">
+      <div id="timer" class="text-pink-400 text-3xl sm:text-4xl lg:text-[2.5rem]">60</div>
+      <button onclick="startTimer()" class="text-xs bg-white/10 hover:bg-white/20 px-4 py-1 rounded-full mt-2">Запустити таймер (60 сек)</button>
+    </div>
+
+    <!-- Картка питання – повністю адаптивна -->
+    <div id="card" class="bg-gradient-to-br from-pink-900/90 to-purple-900/90 backdrop-blur-xl rounded-3xl p-6 sm:p-10 shadow-2xl min-h-[320px] sm:min-h-[380px] card flex flex-col justify-center text-center border border-pink-500/30">
+      <div id="categoryBadge" class="inline-block px-6 py-2 rounded-full bg-white/10 text-pink-200 text-sm mb-6"></div>
+      <p id="questionText" class="text-xl sm:text-2xl leading-relaxed text-white"></p>
+      <div id="playerInfo" class="mt-8 text-pink-300 text-base sm:text-lg font-medium">
+        <span id="currentPlayer">Гравець 1</span>, твоя черга ❤️
+      </div>
+    </div>
+
+    <!-- Кнопки дій – адаптивні -->
+    <div class="mt-8 sm:mt-10 flex flex-col sm:flex-row gap-4">
+      <button onclick="drawCard()" class="flex-1 bg-gradient-to-r from-pink-500 to-rose-500 hover:from-pink-600 hover:to-rose-600 py-5 sm:py-6 rounded-3xl text-xl sm:text-2xl font-semibold shadow-lg flex items-center justify-center gap-3">
+        <i class="fas fa-random"></i> Витягнути карту
+      </button>
+      <button onclick="fullGameRestart()" class="flex-1 bg-white/10 hover:bg-white/20 py-5 sm:py-6 rounded-3xl text-lg sm:text-xl font-medium">
+        <i class="fas fa-redo"></i> Почати заново
+      </button>
+    </div>
+
+    <div class="text-center mt-6 text-pink-300 text-sm">
+      Залишилось: <span id="remaining" class="font-bold">150</span>
+    </div>
+  </div>
+
+  <!-- Modal імен – адаптивний -->
+  <div id="nameModal" class="hidden fixed inset-0 bg-black/90 flex items-center justify-center z-50 p-4">
+    <div class="bg-zinc-900 rounded-3xl p-6 sm:p-8 w-full max-w-sm sm:max-w-md modal">
+      <h2 class="text-3xl font-bold text-pink-400 mb-2 text-center">Привіт, кохані! ❤️</h2>
+      <p class="text-pink-300 text-center mb-8">Введіть ваші імена</p>
+      <div class="space-y-6">
+        <div><label class="block text-pink-300 mb-2 text-sm">Гравець 1</label><input id="player1Name" type="text" value="Він" class="w-full bg-zinc-800 border border-pink-500/30 rounded-2xl px-5 py-4 text-white text-lg"></div>
+        <div><label class="block text-pink-300 mb-2 text-sm">Гравець 2</label><input id="player2Name" type="text" value="Вона" class="w-full bg-zinc-800 border border-pink-500/30 rounded-2xl px-5 py-4 text-white text-lg"></div>
+      </div>
+      <button onclick="saveNamesAndShowSettings()" class="w-full mt-8 bg-gradient-to-r from-pink-500 to-rose-500 py-5 rounded-3xl text-xl font-semibold">Далі</button>
+    </div>
+  </div>
+
+  <!-- Modal налаштувань – адаптивний -->
+  <div id="settingsModal" class="hidden fixed inset-0 bg-black/90 flex items-center justify-center z-50 p-4">
+    <div class="bg-zinc-900 rounded-3xl p-6 sm:p-8 w-full max-w-sm sm:max-w-lg modal">
+      <h2 class="text-3xl font-bold text-pink-400 mb-6 text-center">Налаштуйте гру</h2>
+      <p class="text-pink-300 text-center mb-8">Скільки питань з кожної категорії?</p>
+      <div id="categorySettings" class="space-y-6"></div>
+      <div class="flex flex-col sm:flex-row gap-3 mt-8">
+        <button onclick="startGameWithSettings()" class="flex-1 bg-gradient-to-r from-pink-500 to-rose-500 py-5 rounded-3xl text-xl font-semibold">Почати гру!</button>
+        <button onclick="closeSettingsModal()" class="flex-1 bg-white/10 py-5 rounded-3xl text-xl font-semibold">Скасувати</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Фінальне вікно -->
+  <div id="finalModal" class="hidden fixed inset-0 bg-black/90 flex items-center justify-center z-50 p-4">
+    <div class="bg-gradient-to-br from-pink-900 to-purple-900 rounded-3xl p-8 sm:p-10 w-full max-w-md text-center modal">
+      <div class="text-8xl mb-6">🎉❤️</div>
+      <h2 class="text-4xl font-bold mb-4">Вітаємо!</h2>
+      <div id="finalStats" class="text-xl text-pink-100 mb-8"></div>
+      <button onclick="fullGameRestart()" class="w-full bg-white text-pink-600 py-5 rounded-3xl text-xl font-semibold">Грати ще раз</button>
+    </div>
+  </div>
+
+  <script>
+    const allQuestions = [
+      // 1. Без табу (30)
+      {cat: "Без табу", q: "Чи виникало в тебе бажання зняти хоум-відео зі мною? Якби так, то що тебе зупиняє?"},
+      {cat: "Без табу", q: "Яка найсміливіша сексуальна фантазія, яку ти ще ніколи нікому не розповідав(ла)?"},
+      {cat: "Без табу", q: "Чи пробував(ла) ти колись анальний секс? Що думаєш про це?"},
+      {cat: "Без табу", q: "Яка частина мого тіла тебе найбільше збуджує?"},
+      {cat: "Без табу", q: "Чи подобається тобі дивитися порно? Який жанр найбільше?"},
+      {cat: "Без табу", q: "Який твій найсильніший сексуальний фетиш?"},
+      {cat: "Без табу", q: "Чи хотів(ла) би ти зайнятися сексом у громадному місці?"},
+      {cat: "Без табу", q: "Яка найнепристойніша річ, яку ти хотів(ла) би зробити зі мною?"},
+      {cat: "Без табу", q: "Чи збуджує тебе брудна лайка під час сексу?"},
+      {cat: "Без табу", q: "Який твій улюблений вид порно?"},
+      {cat: "Без табу", q: "Чи пробував(ла) ти колись груповий секс у фантазіях?"},
+      {cat: "Без табу", q: "Що для тебе означає «гарячий секс»?"},
+      {cat: "Без табу", q: "Чи подобається тобі, коли тебе шльопають?"},
+      {cat: "Без табу", q: "Яка найдовша перерва в сексі була в тебе?"},
+      {cat: "Без табу", q: "Чи збуджує тебе ідея бути зв’язаним(ою)?"},
+      {cat: "Без табу", q: "Яке твоє найгарячіше спогад про секс?"},
+      {cat: "Без табу", q: "Чи хотів(ла) би ти зайнятися сексом з кимось іншим, поки я дивлюся?"},
+      {cat: "Без табу", q: "Яка частина сексу тобі подобається найбільше: передгра, процес чи після?"},
+      {cat: "Без табу", q: "Чи подобається тобі ковтати?"},
+      {cat: "Без табу", q: "Яке найнезвичайніше місце, де ти займався(лася) сексом?"},
+      {cat: "Без табу", q: "Чи збуджує тебе домінування чи підкорення?"},
+      {cat: "Без табу", q: "Що ти думаєш про секс-іграшки?"},
+      {cat: "Без табу", q: "Який твій улюблений вид оргазму?"},
+      {cat: "Без табу", q: "Чи хотів(ла) би ти спробувати рольові ігри?"},
+      {cat: "Без табу", q: "Яка найбрудніша фантазія про мене в тебе є?"},
+      {cat: "Без табу", q: "Чи подобається тобі, коли тебе кусають під час сексу?"},
+      {cat: "Без табу", q: "Яке твоє найсильніше «табу», яке ти готовий(а) порушити зі мною?"},
+      {cat: "Без табу", q: "Чи збуджує тебе ідея публічного сексу?"},
+      {cat: "Без табу", q: "Що ти ніколи не пробував(ла), але дуже хочеш?"},
+      {cat: "Без табу", q: "Яке твоє найглибше сексуальне бажання, яке ти боїшся озвучити?"},
+
+      // 2. БЛИЗЬКІСТЬ (30)
+      {cat: "Близькість", q: "Які дотики тобі найбільше приємні, коли ми займаємося коханням?"},
+      {cat: "Близькість", q: "Що тебе найбільше збуджує, коли я торкаюся до тебе?"},
+      {cat: "Близькість", q: "Який момент у наших стосунках був для тебе найінтимнішим?"},
+      {cat: "Близькість", q: "Що я роблю, що змушує тебе відчувати себе дуже бажаною(им)?"},
+      {cat: "Близькість", q: "Яке твоє улюблене положення для обіймів?"},
+      {cat: "Близькість", q: "Чи відчуваєш ти, що можеш бути повністю собою зі мною в ліжку?"},
+      {cat: "Близькість", q: "Що я можу зробити, щоб ти розслабилася(вся) ще більше?"},
+      {cat: "Близькість", q: "Який комплімент від мене тебе найбільше збуджує?"},
+      {cat: "Близькість", q: "Яка частина нашого сексуального життя тобі подобається найбільше?"},
+      {cat: "Близькість", q: "Що ти відчуваєш, коли я дивлюся тобі в очі під час сексу?"},
+      {cat: "Близькість", q: "Як ти розумієш слово «близькість»?"},
+      {cat: "Близькість", q: "Що я роблю, після чого ти відчуваєш найсильнішу емоційну близькість?"},
+      {cat: "Близькість", q: "Який твій улюблений спосіб, коли я тебе ціную?"},
+      {cat: "Близькість", q: "Що тебе найбільше розслаблює перед сексом?"},
+      {cat: "Близькість", q: "Чи відчуваєш ти, що я добре знаю твоє тіло?"},
+      {cat: "Близькість", q: "Який момент близькості змушує тебе почуватися найвразливішою(им)?"},
+      {cat: "Близькість", q: "Що я можу зробити, щоб ти почувалася(вся) ще безпечніше?"},
+      {cat: "Близькість", q: "Який запах мого тіла тобі найбільше подобається?"},
+      {cat: "Близькість", q: "Як ти хочеш, щоб я тебе торкав(ла) перед сексом?"},
+      {cat: "Близькість", q: "Що для тебе означає «справжня інтимність»?"},
+      {cat: "Близькість", q: "Який твій улюблений спосіб після сексу?"},
+      {cat: "Близькість", q: "Чи є щось, чого ти соромишся, але хочеш мені розповісти?"},
+      {cat: "Близькість", q: "Як ти відчуваєш мою любов через дотик?"},
+      {cat: "Близькість", q: "Що я роблю, що змушує тебе танути?"},
+      {cat: "Близькість", q: "Який момент у сексі змушує тебе відчувати себе найближче до мене?"},
+      {cat: "Близькість", q: "Що ти хочеш, щоб я робив(ла) частіше?"},
+      {cat: "Близькість", q: "Яка твоя найулюбленіша частина прелюдії?"},
+      {cat: "Близькість", q: "Як ти хочеш, щоб я тебе цілував(ла)?"},
+      {cat: "Близькість", q: "Що робить наші інтимні моменти особливими саме для тебе?"},
+      {cat: "Близькість", q: "Яке твоє найтепліше спогад про нашу близькість?"},
+
+      // 3. СОЛОДКІ ПРИМХИ (30)
+      {cat: "Солодкі примхи", q: "Спробуй секс-іграшку з віддаленим керуванням (у ресторані, на прогулянці чи роботі)."},
+      {cat: "Солодкі примхи", q: "Яка твоя найсолодша сексуальна примха?"},
+      {cat: "Солодкі примхи", q: "Якщо б мені дали обрати одну або кілька секс-іграшок, то я хотів(ла) би спробувати…?"},
+      {cat: "Солодкі примхи", q: "Зроби мені масаж, який плавно перейде в щось гарячіше."},
+      {cat: "Солодкі примхи", q: "Яка рольова гра тебе найбільше збуджує?"},
+      {cat: "Солодкі примхи", q: "Зніми для мене сексуальне відео (тільки для мене)."},
+      {cat: "Солодкі примхи", q: "Спробуй новий вид прелюдії, який я ще не пробував(ла)."},
+      {cat: "Солодкі примхи", q: "Яка твоя улюблена солодка примха в ліжку?"},
+      {cat: "Солодкі примхи", q: "Зроби мені сюрприз: одягни те, що мене точно збудить."},
+      {cat: "Солодкі примхи", q: "Яка гра або завдання ти хотів(ла) би виконати зі мною?"},
+      {cat: "Солодкі примхи", q: "Спробуй новий смак лубриканту або їстівної косметики."},
+      {cat: "Солодкі примхи", q: "Зроби мені стриптиз."},
+      {cat: "Солодкі примхи", q: "Яка твоя найулюбленіша «солодка» фантазія?"},
+      {cat: "Солодкі примхи", q: "Спробуй зайнятися сексом у незвичному одязі."},
+      {cat: "Солодкі примхи", q: "Зніми зі мною фото в дуже гарячій позі (тільки для нас)."},
+      {cat: "Солодкі примхи", q: "Яка примха, яку ти хочеш виконати найближчим часом?"},
+      {cat: "Солодкі примхи", q: "Спробуй новий вид поцілунків."},
+      {cat: "Солодкі примхи", q: "Зроби мені «сюрприз у коробці» з іграшками."},
+      {cat: "Солодкі примхи", q: "Яка солодка гра тебе приваблює?"},
+      {cat: "Солодкі примхи", q: "Спробуй зайнятися сексом під улюблену музику."},
+      {cat: "Солодкі примхи", q: "Зроби мені комплімент про моє тіло максимально відверто."},
+      {cat: "Солодкі примхи", q: "Яка твоя улюблена примха, яку я ще не знаю?"},
+      {cat: "Солодкі примхи", q: "Спробуй новий спосіб доторків."},
+      {cat: "Солодкі примхи", q: "Зніми зі мною гаряче селфі в дзеркалі."},
+      {cat: "Солодкі примхи", q: "Яка солодка забаганка в тебе є прямо зараз?"},
+      {cat: "Солодкі примхи", q: "Спробуй секс з зав’язаними очима."},
+      {cat: "Солодкі примхи", q: "Зроби мені еротичний масаж стоп."},
+      {cat: "Солодкі примхи", q: "Яка твоя найулюбленіша «солодка» команда?"},
+      {cat: "Солодкі примхи", q: "Спробуй новий вид оральних пестощів."},
+      {cat: "Солодкі примхи", q: "Зроби мені несподіваний сексуальний сюрприз цього тижня."},
+
+      // 4. У ЛІЖКУ (30)
+      {cat: "У ліжку", q: "Твоя найулюбленіша сексуальна позиція?"},
+      {cat: "У ліжку", q: "Яку нову позицію ти хочеш спробувати зі мною?"},
+      {cat: "У ліжку", q: "Що я роблю язиком, що тобі найбільше подобається?"},
+      {cat: "У ліжку", q: "Яка швидкість і глибина тобі подобається найбільше?"},
+      {cat: "У ліжку", q: "Чи подобається тобі, коли я керую процесом?"},
+      {cat: "У ліжку", q: "Яка твоя улюблена позиція для орального сексу?"},
+      {cat: "У ліжку", q: "Що ти хочеш, щоб я робив(ла) довше?"},
+      {cat: "У ліжку", q: "Яка позиція дозволяє тобі отримувати найсильніший оргазм?"},
+      {cat: "У ліжку", q: "Чи подобається тобі, коли я дивлюся, як ти кінчаєш?"},
+      {cat: "У ліжку", q: "Який твій улюблений час доби для сексу?"},
+      {cat: "У ліжку", q: "Спробуй зайнятися сексом стоячи."},
+      {cat: "У ліжку", q: "Що ти хочеш, щоб я робив(ла) руками під час сексу?"},
+      {cat: "У ліжку", q: "Яка твоя фантазія про секс у ліжку?"},
+      {cat: "У ліжку", q: "Чи подобається тобі грубий секс іноді?"},
+      {cat: "У ліжку", q: "Яка позиція, в якій ти ще не була(в) зі мною?"},
+      {cat: "У ліжку", q: "Що ти хочеш спробувати з іграшками в ліжку?"},
+      {cat: "У ліжку", q: "Який твій улюблений спосіб, коли я входжу/входиш?"},
+      {cat: "У ліжку", q: "Спробуй секс зверху/знизу і скажи, що відчуваєш."},
+      {cat: "У ліжку", q: "Чи подобається тобі, коли я тримаю тебе за волосся?"},
+      {cat: "У ліжку", q: "Яка тривалість прелюдії тобі ідеальна?"},
+      {cat: "У ліжку", q: "Спробуй нову позу з Кама Сутри."},
+      {cat: "У ліжку", q: "Що ти хочеш, щоб я робив(ла) після твого оргазму?"},
+      {cat: "У ліжку", q: "Який твій улюблений вид стимуляції клітора/члена?"},
+      {cat: "У ліжку", q: "Спробуй секс на краю ліжка."},
+      {cat: "У ліжку", q: "Чи подобається тобі, коли я говорю брудно?"},
+      {cat: "У ліжку", q: "Яка позиція для тебе найкомфортніша?"},
+      {cat: "У ліжку", q: "Що ти хочеш спробувати наступного разу в ліжку?"},
+      {cat: "У ліжку", q: "Який твій рекорд по кількості оргазмів за один раз?"},
+      {cat: "У ліжку", q: "Спробуй секс з дзеркалом."},
+      {cat: "У ліжку", q: "Що я можу покращити в нашому сексі в ліжку?"},
+
+      // 5. МІЖ ТОБОЮ І МНОЮ (30)
+      {cat: "Між тобою і мною", q: "Що тебе найбільше збуджує в мені саме зараз?"},
+      {cat: "Між тобою і мною", q: "Яких власних бажань ти соромишся(-лась) під час сексу, але готовий(а) озвучити зараз?"},
+      {cat: "Між тобою і мною", q: "Що я роблю, що змушує тебе почуватися найбажанішою(им)?"},
+      {cat: "Між тобою і мною", q: "Який момент у наших стосунках ти хотів(ла) би повторити в ліжку?"},
+      {cat: "Між тобою і мною", q: "Як ти уявляєш наше сексуальне життя через рік?"},
+      {cat: "Між тобою і мною", q: "Що для тебе означає «ми — команда» в інтимному плані?"},
+      {cat: "Між тобою і мною", q: "Яке бажання ти хочеш здійснити разом зі мною найближчим часом?"},
+      {cat: "Між тобою і мною", q: "Що я можу зробити, щоб ти відчував(ла) себе ще сильніше коханою(им)?"},
+      {cat: "Між тобою і мною", q: "Яка твоя найромантичніша сексуальна фантазія про нас?"},
+      {cat: "Між тобою і мною", q: "Що тебе найбільше приваблює в нашій близькості?"},
+      {cat: "Між тобою і мною", q: "Як ти хочеш, щоб я показував(ла) тобі свою пристрасть?"},
+      {cat: "Між тобою і мною", q: "Яке спільне сексуальне «табу», яке ми можемо порушити?"},
+      {cat: "Між тобою і мною", q: "Що ти відчуваєш, коли ми повністю відкриваємося одне одному?"},
+      {cat: "Між тобою і мною", q: "Яке твоє найбільше бажання щодо нашого інтимного життя?"},
+      {cat: "Між тобою і мною", q: "Як ти хочеш, щоб я тебе кохав(ла) у ліжку?"},
+      {cat: "Між тобою і мною", q: "Що робить наші стосунки особливими в інтимному плані?"},
+      {cat: "Між тобою і мною", q: "Який ритуал перед сексом ти хотів(ла) би завести?"},
+      {cat: "Між тобою і мною", q: "Що ти мрієш спробувати зі мною, чого ще не було?"},
+      {cat: "Між тобою і мною", q: "Як ти уявляєш ідеальний інтимний вечір для нас?"},
+      {cat: "Між тобою і мною", q: "Що я роблю, що змушує тебе закохуватися в мене ще сильніше?"},
+      {cat: "Між тобою і мною", q: "Яке твоє найглибше бажання щодо нас?"},
+      {cat: "Між тобою і мною", q: "Як ти хочеш розвивати наше сексуальне життя?"},
+      {cat: "Між тобою і мною", q: "Що для тебе найважливіше в інтимних стосунках?"},
+      {cat: "Між тобою і мною", q: "Який комплімент від мене ти хочеш чути частіше?"},
+      {cat: "Між тобою і мною", q: "Що ти відчуваєш, коли ми повністю довіряємо одне одному?"},
+      {cat: "Між тобою і мною", q: "Яке спільне сексуальне бажання ти хочеш здійснити?"},
+      {cat: "Між тобою і мною", q: "Як ти хочеш, щоб ми підтримували пристрасть у стосунках?"},
+      {cat: "Між тобою і мною", q: "Що робить тебе найщасливішою(им) у нашому інтимному житті?"},
+      {cat: "Між тобою і мною", q: "Яке твоє найтепліше бажання щодо мене?"},
+      {cat: "Між тобою і мною", q: "Як ти бачиш наше майбутнє в ліжку та за його межами?"}
+    ];
+
+    let questionsByCategory = {};
+    allQuestions.forEach(q => {
+      if (!questionsByCategory[q.cat]) questionsByCategory[q.cat] = [];
+      questionsByCategory[q.cat].push(q);
+    });
+
+    let questions = [];
+    let usedCards = new Set();
+    let currentPlayer = 1;
+    let playerNames = {1: "Гравець 1", 2: "Гравець 2"};
+    let totalSelected = 150;
+    let timerInterval = null;
+    let selectedCounts = {
+      "Без табу": 30,
+      "Близькість": 30,
+      "Солодкі примхи": 30,
+      "У ліжку": 30,
+      "Між тобою і мною": 30
+    };
+
+    function fullGameRestart() {
+      usedCards.clear();
+      questions = [];
+      currentPlayer = 1;
+      totalSelected = 150;
+      updateProgress();
+      document.getElementById('questionText').textContent = "Спочатку введіть імена ❤️";
+      document.getElementById('categoryBadge').textContent = "";
+      document.getElementById('finalModal').classList.add('hidden');
+      showNameModal();
+    }
+
+    function updateProgress() {
+      document.getElementById('progress').textContent = usedCards.size;
+      document.getElementById('totalSelected').textContent = totalSelected;
+      document.getElementById('remaining').textContent = questions.length;
+    }
+
+    function updatePlayersHeader() {
+      document.getElementById('playersHeader').textContent = `${playerNames[1]} • ${playerNames[2]}`;
+    }
+
+    function showNameModal() {
+      document.getElementById('player1Name').value = playerNames[1];
+      document.getElementById('player2Name').value = playerNames[2];
+      document.getElementById('nameModal').classList.remove('hidden');
+    }
+
+    function saveNamesAndShowSettings() {
+      playerNames[1] = document.getElementById('player1Name').value.trim() || "Гравець 1";
+      playerNames[2] = document.getElementById('player2Name').value.trim() || "Гравець 2";
+      document.getElementById('nameModal').classList.add('hidden');
+      updatePlayersHeader();
+      showSettingsModal();
+    }
+
+    function showSettingsModal() {
+      const container = document.getElementById('categorySettings');
+      container.innerHTML = '';
+      Object.keys(selectedCounts).forEach(cat => {
+        const div = document.createElement('div');
+        div.className = 'flex items-center justify-between';
+        div.innerHTML = `
+          <span class="text-white font-medium">${cat}</span>
+          <input type="range" min="0" max="30" value="${selectedCounts[cat]}" class="w-48 accent-pink-500" oninput="updateCount('${cat}', this.value)">
+          <span id="count-${cat}" class="tabular-nums w-8 text-right font-bold text-pink-400">${selectedCounts[cat]}</span>
+        `;
+        container.appendChild(div);
+      });
+      document.getElementById('settingsModal').classList.remove('hidden');
+    }
+
+    function updateCount(cat, value) {
+      selectedCounts[cat] = parseInt(value);
+      document.getElementById(`count-${cat}`).textContent = value;
+    }
+
+    function startGameWithSettings() {
+      questions = [];
+      usedCards.clear();
+      totalSelected = 0;
+
+      Object.keys(selectedCounts).forEach(cat => {
+        const count = selectedCounts[cat];
+        if (count > 0 && questionsByCategory[cat]) {
+          const shuffled = [...questionsByCategory[cat]].sort(() => 0.5 - Math.random());
+          questions.push(...shuffled.slice(0, count));
+          totalSelected += count;
+        }
+      });
+
+      questions.sort(() => 0.5 - Math.random());
+
+      document.getElementById('settingsModal').classList.add('hidden');
+      updateProgress();
+      updatePlayerDisplay();
+      document.getElementById('questionText').textContent = "Готові? Натисни «Витягнути карту» ❤️";
+    }
+
+    function closeSettingsModal() {
+      document.getElementById('settingsModal').classList.add('hidden');
+    }
+
+    function updatePlayerDisplay() {
+      document.getElementById('currentPlayer').textContent = playerNames[currentPlayer];
+    }
+
+    function drawCard() {
+      if (questions.length === 0) {
+        showFinalModal();
+        return;
+      }
+      const randomIndex = Math.floor(Math.random() * questions.length);
+      const card = questions[randomIndex];
+      document.getElementById('categoryBadge').textContent = card.cat;
+      document.getElementById('questionText').textContent = card.q;
+      usedCards.add(card.q);
+      questions.splice(randomIndex, 1);
+      updateProgress();
+      updatePlayerDisplay();
+      currentPlayer = currentPlayer === 1 ? 2 : 1;
+    }
+
+    function showFinalModal() {
+      const passed = usedCards.size;
+      document.getElementById('finalStats').innerHTML = `
+        <p class="text-2xl">Ви пройшли <span class="font-bold text-pink-400">${passed}</span> з <span class="font-bold text-pink-400">${totalSelected}</span> питань</p>
+        <p class="mt-4 text-pink-200">Дякуємо за довіру та відкритість ❤️</p>
+      `;
+      document.getElementById('finalModal').classList.remove('hidden');
+    }
+
+    function startTimer() {
+      let timeLeft = 60;
+      const timerEl = document.getElementById('timer');
+      timerEl.textContent = timeLeft;
+      if (timerInterval) clearInterval(timerInterval);
+      timerInterval = setInterval(() => {
+        timeLeft--;
+        timerEl.textContent = timeLeft;
+        if (timeLeft <= 0) {
+          clearInterval(timerInterval);
+          alert("⏰ Час вийшов! Чудова розмова ❤️");
+        }
+      }, 1000);
+    }
+
+    function filterCategory(cat) {
+      document.querySelectorAll('.tab').forEach(b => b.classList.remove('tab-active'));
+      event.target.classList.add('tab-active');
+      if (!cat) {
+        questions = allQuestions.filter(q => !usedCards.has(q.q));
+      } else {
+        questions = allQuestions.filter(q => q.cat === cat && !usedCards.has(q.q));
+      }
+      updateProgress();
+    }
+
+    window.onload = () => {
+      updateProgress();
+      document.getElementById('questionText').textContent = "Спочатку введіть імена ❤️";
+      setTimeout(() => document.getElementById('nameModal').classList.remove('hidden'), 400);
+    };
+  </script>
+</body>
+</html>

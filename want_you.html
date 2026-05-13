@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ХОЧУ ТЕБЕ — Еротична гра для пари</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+    body { font-family: 'Inter', sans-serif; }
+    .gradient-bg { background: linear-gradient(135deg, #4b0082, #ff1493); }
+    .card { transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1); }
+    
+    /* Адаптивність картки */
+    @media (max-width: 640px) {
+      .card {
+        min-height: 420px;
+      }
+      .task-detail {
+        font-size: 1.05rem;
+        line-height: 1.45;
+      }
+    }
+  </style>
+</head>
+<body class="bg-[#1a0033] text-white min-h-screen overflow-x-hidden">
+
+  <!-- HEADER -->
+  <header class="fixed top-0 left-0 right-0 border-b border-white/10 bg-black/80 backdrop-blur-lg z-50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row justify-between items-center gap-4">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 bg-gradient-to-br from-pink-500 to-purple-600 rounded-2xl flex items-center justify-center text-2xl">🔥</div>
+        <h1 class="text-2xl sm:text-3xl font-bold tracking-tighter">ХОЧУ <span class="text-pink-400">ТЕБЕ</span></h1>
+      </div>
+      <nav class="flex gap-6 text-sm font-medium w-full sm:w-auto justify-center sm:justify-end">
+        <button onclick="showSection('home')" class="hover:text-pink-400 transition-colors">Головна</button>
+        <button onclick="showSection('rules')" class="hover:text-pink-400 transition-colors">Правила</button>
+        <button onclick="showSection('game')" class="hover:text-pink-400 transition-colors font-semibold">ГРАТИ</button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- HOME -->
+  <section id="home" class="pt-28 min-h-screen gradient-bg flex items-center">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 grid grid-cols-1 md:grid-cols-2 gap-10 items-center">
+      <div class="text-center md:text-left">
+        <div class="inline-flex items-center gap-2 bg-white/10 backdrop-blur px-4 py-2 rounded-3xl text-sm mb-6">
+          <span class="text-pink-400">18+</span> • Еротична гра для пари
+        </div>
+        <h2 class="text-5xl sm:text-6xl md:text-7xl font-bold leading-none mb-6">ХОЧУ ТЕБЕ<br>завдання у ліжку</h2>
+        <p class="text-xl sm:text-2xl text-pink-200 mb-8">50 завдань для нього + 50 для неї.<br>Витягуй — виконуй — насолоджуйся 🔥</p>
+        <button onclick="startGameSetup()" class="bg-white text-[#1a0033] px-8 sm:px-10 py-5 rounded-3xl text-xl font-semibold hover:scale-105 transition flex items-center gap-3 shadow-xl mx-auto md:mx-0">
+          <i class="fas fa-play"></i> ПОЧАТИ ГРУ
+        </button>
+      </div>
+      <div class="relative hidden md:flex justify-center">
+        <div class="bg-gradient-to-br from-purple-900 to-pink-900 rounded-3xl p-8 shadow-2xl rotate-[-6deg] max-w-xs w-full">
+          <div class="bg-black/60 rounded-2xl p-8 text-center">
+            <h3 class="text-3xl font-bold mb-2">Поганий хлопчик</h3>
+            <p class="text-pink-300 text-xl">і</p>
+            <h3 class="text-3xl font-bold text-pink-400">Розпусна дівчинка</h3>
+            <div class="my-8 text-8xl">🔥</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SETUP MODAL -->
+  <div id="setup-modal" class="hidden fixed inset-0 bg-black/80 flex items-center justify-center z-[100] p-4">
+    <div class="bg-[#1a0033] rounded-3xl p-6 sm:p-8 max-w-md w-full">
+      <h3 class="text-3xl font-bold mb-6 text-center">Скільки завдань граємо?</h3>
+      <div class="grid grid-cols-3 gap-3 mb-8">
+        <button onclick="setMaxTasks(10)" class="py-6 rounded-2xl bg-white/10 hover:bg-white/20 text-2xl font-semibold">10</button>
+        <button onclick="setMaxTasks(20)" class="py-6 rounded-2xl bg-white/10 hover:bg-white/20 text-2xl font-semibold">20</button>
+        <button onclick="setMaxTasks(30)" class="py-6 rounded-2xl bg-white/10 hover:bg-white/20 text-2xl font-semibold">30</button>
+        <button onclick="setMaxTasks(50)" class="py-6 rounded-2xl bg-white/10 hover:bg-white/20 text-2xl font-semibold">50</button>
+        <button onclick="setMaxTasks(999)" class="py-6 rounded-2xl bg-white/10 hover:bg-white/20 text-2xl font-semibold col-span-3">Всі (100)</button>
+      </div>
+      <button onclick="hideSetupModal()" class="w-full py-4 text-white/70 hover:text-white text-lg">Скасувати</button>
+    </div>
+  </div>
+
+  <!-- GAME -->
+  <section id="game" class="hidden pt-28 max-w-7xl mx-auto px-4 sm:px-6 pb-12">
+    <div class="flex flex-wrap justify-between items-center gap-4 mb-8">
+      <h2 class="text-3xl sm:text-4xl font-bold">Обери колоду</h2>
+      <div class="flex flex-wrap gap-3">
+        <button onclick="selectDeck('him')" class="px-6 sm:px-8 py-4 rounded-3xl bg-gradient-to-r from-purple-600 to-violet-600 font-semibold hover:scale-105 transition text-sm sm:text-base">Поганий хлопчик</button>
+        <button onclick="selectDeck('her')" class="px-6 sm:px-8 py-4 rounded-3xl bg-gradient-to-r from-pink-600 to-rose-600 font-semibold hover:scale-105 transition text-sm sm:text-base">Розпусна дівчинка</button>
+        <button onclick="selectDeck('mixed')" class="px-6 sm:px-8 py-4 rounded-3xl bg-gradient-to-r from-amber-500 to-orange-500 font-semibold hover:scale-105 transition text-sm sm:text-base">Змішана</button>
+        <button onclick="selectDeck('alternate')" class="px-6 sm:px-8 py-4 rounded-3xl bg-gradient-to-r from-rose-500 to-pink-600 font-semibold hover:scale-105 transition flex items-center gap-2 text-sm sm:text-base">
+          <i class="fas fa-exchange-alt"></i> Для двох
+        </button>
+      </div>
+      <button onclick="resetGame()" class="flex items-center gap-2 text-white/70 hover:text-white text-sm px-4 py-2">
+        <i class="fas fa-redo"></i> Скинути гру
+      </button>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+      <!-- Дека -->
+      <div class="lg:col-span-1">
+        <div onclick="drawCard()" class="cursor-pointer group bg-gradient-to-br from-purple-900 to-violet-900 rounded-3xl p-8 sm:p-10 text-center hover:scale-105 transition-all duration-300">
+          <div class="text-6xl sm:text-7xl mb-6">🃏</div>
+          <h3 class="text-2xl sm:text-3xl font-bold mb-2">Витягнути картку</h3>
+          <p id="deck-name" class="text-xl sm:text-2xl text-pink-300">Поганий хлопчик</p>
+          <p id="remaining" class="text-sm opacity-75 mt-8">Залишилось: <span id="remaining-count" class="font-mono text-4xl font-bold">50</span></p>
+        </div>
+      </div>
+
+      <!-- Картка -->
+      <div class="lg:col-span-2">
+        <div id="card" onclick="if(!currentTask) drawCard()" class="card bg-gradient-to-br from-pink-500 to-purple-600 rounded-3xl p-6 sm:p-8 min-h-[420px] sm:min-h-[560px] flex flex-col shadow-2xl cursor-pointer">
+          <div id="card-back" class="flex-1 flex flex-col items-center justify-center text-center">
+            <div class="text-7xl sm:text-8xl mb-8">🔥</div>
+            <div class="text-4xl sm:text-5xl font-black tracking-widest text-center">ХОЧУ ТЕБЕ</div>
+            <div class="mt-12 text-white/70 text-sm">Натисни, щоб витягнути завдання...</div>
+          </div>
+          <div id="card-front" class="hidden flex-col flex-1 w-full">
+            <div id="prefix" class="text-pink-200 uppercase text-sm font-bold tracking-widest mb-4"></div>
+            <h3 id="task-title" class="text-2xl sm:text-3xl font-bold leading-tight flex-1"></h3>
+            <div id="task-detail" class="task-detail flex-1 overflow-auto text-white text-[17px] leading-relaxed mt-6 pr-2"></div>
+            <div class="flex flex-col sm:flex-row gap-4 mt-8">
+              <button onclick="completeTask(event)" class="flex-1 bg-gradient-to-r from-green-500 to-emerald-600 py-5 rounded-3xl font-semibold text-white text-lg">Виконано 🔥</button>
+              <button onclick="nextCard(event)" class="flex-1 bg-white/20 hover:bg-white/30 py-5 rounded-3xl font-semibold text-white text-lg">Інше завдання</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="mt-16">
+      <h3 class="font-semibold mb-4 text-pink-400 text-lg flex items-center gap-2">
+        <i class="fas fa-history"></i> Виконані цього разу
+      </h3>
+      <div id="history" class="grid grid-cols-1 md:grid-cols-2 gap-4 max-h-80 overflow-y-auto pr-2"></div>
+    </div>
+  </section>
+
+  <!-- RULES -->
+  <section id="rules" class="hidden pt-28 max-w-3xl mx-auto px-4 sm:px-6 pb-20">
+    <div class="bg-white/5 backdrop-blur-2xl rounded-3xl p-8 sm:p-10">
+      <h2 class="text-4xl font-bold mb-8">Як грати в «ХОЧУ ТЕБЕ»</h2>
+      <ol class="space-y-8 text-lg">
+        <li><span class="font-bold text-pink-400">1.</span> Обери колоду</li>
+        <li><span class="font-bold text-pink-400">2.</span> Натисни на картку</li>
+        <li><span class="font-bold text-pink-400">3.</span> Виконай завдання</li>
+        <li><span class="font-bold text-pink-400">4.</span> Натисни «Виконано» або «Інше завдання»</li>
+      </ol>
+    </div>
+  </section>
+
+  <script>
+    // ====================== ВСІ 100 ЗАВДАНЬ ======================
+    const tasksHim = [
+      {id:1, prefix:"ПОГАНИЙ ХЛОПЧИК КАЖЕ...", title:"Я хочу провести своїм язиком по твоїх губах, а потім глибоко поцілувати тебе.", detail:"Лягти обличчям до обличчя. Повільно проведи кінчиком язика по її верхній і нижній губі, дивлячись в очі. Потім захопи її губи своїми, поцілуй глибоко і пристрасно 1–2 хвилини, граючись язиками. Руками тримай її за потилицю або обличчя."},
+      {id:2, prefix:"ПОГАНИЙ ХЛОПЧИК КАЖЕ...", title:"Я зв’яжу твої руки шовковою хусткою, щоб ти відчула повну віддачу.", detail:"Повільно зв’яжи її зап’ястя над головою або за спиною. Поцілуй її, поки вона беззахисна, і почни пестити тіло руками та губами, фокусуючись на шиї, грудях, животі та внутрішній стороні стегон. Не дозволяй їй торкатися тебе."},
+      {id:3, prefix:"ПОГАНИЙ ХЛОПЧИК КАЖЕ...", title:"Я зроблю нижній масаж всіх твоїх ерогенних зон язиком і руками.", detail:"Почни з внутрішньої сторони стегон, масажуй руками, переходь до поцілунків і лизання клітора, входу в піхву. Використовуй пальці для проникнення. Тримай повільний темп, спостерігай за реакціями, говори компліменти."},
+      {id:4, prefix:"ПОГАНИЙ ХЛОПЧИК КАЖЕ...", title:"Я буду цілувати тебе від пальчиків на ногах до губ, пестячи кожен сантиметр шкіри язиком.", detail:"Почни зі ступень, цілуй і лижи пальці ніг, підйоми. Повільно піднімайся по ногах, стегнах, животу, грудях, шиї і закінчи пристрасним поцілунком. Руками одночасно масажуй."},
+      {id:5, prefix:"ПОГАНИЙ ХЛОПЧИК КАЖЕ...", title:"Я хочу, щоб ти сіла мені на обличчя, а я буду задовольняти тебе орально.", detail:"Ляж на спину, запроси її сісти зверху обличчям до тебе. Тримай за стегна, лижи клітор, вводь язик всередину, сосуй, використовуй пальці. Заохочуй її рухатися і говори брудні слова."},
+      {id:6, prefix:"ПОГАНИЙ ХЛОПЧИК КАЖЕ...", title:"Я проведу своїм твердим членом по твоїх губах, дражнячи тебе.", detail:"Стоячи або сидячи, проведи головкою члена по її губах, не даючи повністю взяти в рот. Дозволь їй тільки лизати і дражнити 1–2 хвилини, потім повільно увійди."},
+      {id:7, prefix:"ПОГАНИЙ ХЛОПЧИК КАЖЕ...", title:"Я хочу пестити твої груди руками і язиком, поки соски не стануть кам’яними.", detail:"Масажуй груди долонями, щипай і посмоктуй соски, чергуючи легкі покусування. Робити не менше 3 хвилин, спостерігаючи, як вона збуджується."},
+      {id:8, prefix:"ПОГАНИЙ ХЛОПЧИК КАЖЕ...", title:"Я зв’яжу твої ноги і буду дражнити тебе пальцями, поки ти не почнеш благати.", detail:"Легко зафіксуй її щиколотки, щоб ноги були розведені. Пестити клітор і входити пальцями повільно, уникай швидкого темпу, поки вона не почне стогнати і просити."},
+      {id:9, prefix:"ПОГАНИЙ ХЛОПЧИК КАЖЕ...", title:"Я зроблю тобі еротичний масаж попереку і сідниць, спускаючись до інтимних місць.", detail:"Нанеси масло, масажуй поперек, сідниці, потім переходь до промежини. Пальцями дражни анус і піхву одночасно."},
+      {id:10, prefix:"ПОГАНИЙ ХЛОПЧИК КАЖЕ...", title:"Я хочу, щоб ти стояла рачки, а я буду входити в тебе повільно і глибоко.", detail:"Постав її в позу рачки, тримай за стегна і входь повільно, контролюючи темп. Зупиняйся на кілька секунд усередині, щоб вона відчула повноту."},
+      {id:11, prefix:"ПОГАНИЙ ХЛОПЧИК КАЖЕ...", title:"Я буду лизати твою шийку і вухо, шепочучи брудні слова.", detail:"Притисни її до себе, лижи і покусуй мочку вуха, шию, ключиці. Шепочи, що хочеш зробити з нею далі."},
+      {id:12, prefix:"ПОГАНИЙ ХЛОПЧИК КАЖЕ...", title:"Я хочу зробити тобі кунілінгус, поки ти не скінчиш хоча б один раз.", detail:"Розведи її ноги, лижи клітор швидкими рухами язика, вводь два пальці і масажуй точку G. Не зупиняйся, поки вона не досягне оргазму."},
+      {id:13, prefix:"ПОГАНИЙ ХЛОПЧИК КАЖЕ...", title:"Я буду дражнити твою піхву головкою члена, не входячи повністю.", detail:"Тертися головкою об клітор і вхід, входити лише на 2–3 см і виходити. Робити 3–5 хвилин."},
+      {id:14, prefix:"ПОГАНИЙ ХЛОПЧИК КАЖЕ...", title:"Я зв’яжу тебе і буду використовувати вібратор на тобі.", detail:"Зафіксуй руки, увімкни вібратор на низькій швидкості і водити по клітору, сосках, входу. Підвищуй інтенсивність поступово."},
+      {id:15, prefix:"ПОГАНИЙ ХЛОПЧИК КАЖЕ...", title:"Я хочу, щоб ти стояла перед дзеркалом, а я буду трахати тебе ззаду.", detail:"Постав її перед дзеркалом, тримай за волосся або стегна і входь глибоко, щоб вона бачила все в відображенні."},
+      {id:16, prefix:"ПОГАНИЙ ХЛОПЧИК КАЖЕ...", title:"Я зроблю тобі масаж грудей з маслом і буду тертися об них членом.", detail:"Нанеси масло на її груди, масажуй, потім поклади член між ними і рухайся."},
+      {id:17, prefix:"ПОГАНИЙ ХЛОПЧИК КАЖЕ...", title:"Я буду смоктати твої пальці на ногах, поки ти пестиш себе.", detail:"Цілуй і лижи її пальці на ногах, дозволяючи їй одночасно пестити свій клітор."},
+      {id:18, prefix:"ПОГАНИЙ ХЛОПЧИК КАЖЕ...", title:"Я хочу підняти тебе на руки і трахати стоячи.", detail:"Підхопи її за сідниці, притисни до стіни і входь у неї, тримаючи всю вагу."},
+      {id:19, prefix:"ПОГАНИЙ ХЛОПЧИК КАЖЕ...", title:"Я буду дражнити твою точку G пальцями, поки ти не скінчиш.", detail:"Введи два пальці, зігни їх і масажуй передню стінку піхви швидкими рухами."},
+      {id:20, prefix:"ПОГАНИЙ ХЛОПЧИК КАЖЕ...", title:"Я хочу, щоб ти лежала на животі, а я буду входити в тебе зверху.", detail:"Ляж на неї зверху, ноги разом, входь глибоко і повільно, цілуй шию і плечі."},
+      {id:21, prefix:"ПОГАНИЙ ХЛОПЧИК КАЖЕ...", title:"Я зроблю тобі анілінгус, поки ти стогнеш від задоволення.", detail:"Розведи сідниці, лижи анус круговими рухами язика, одночасно пести клітор пальцями."},
+      {id:22, prefix:"ПОГАНИЙ ХЛОПЧИК КАЖЕ...", title:"Я хочу трахати тебе в позі ложки, тримаючи за груди.", detail:"Ляжте на бік, він ззаду, входь повільно, однією рукою масажуй груди, іншою клітор."},
+      {id:23, prefix:"ПОГАНИЙ ХЛОПЧИК КАЖЕ...", title:"Я буду використовувати льодяну кубик на твоєму тілі перед тим, як лизати.", detail:"Проведи кубиком по сосках, животу, стегнах, потім одразу лижи теплим язиком."},
+      {id:24, prefix:"ПОГАНИЙ ХЛОПЧИК КАЖЕ...", title:"Я хочу, щоб ти осідлала мене, а я буду тримати тебе за горло (легко).", detail:"Вона зверху, він контролює рух, тримаючи за шию легко, дивлячись в очі."},
+      {id:25, prefix:"ПОГАНИЙ ХЛОПЧИК КАЖЕ...", title:"Я зроблю тобі глибокий кунілінгус з пальцями в анусі.", detail:"Лижи клітор, одночасно вводь палець в анус і масажуй."},
+      {id:26, prefix:"ПОГАНИЙ ХЛОПЧИК КАЖЕ...", title:"Я буду трахати тебе в позі 69, поки ми обоє не скінчимо.", detail:"Ляжте навпаки, він лизати її, вона смоктати його одночасно."},
+      {id:27, prefix:"ПОГАНИЙ ХЛОПЧИК КАЖЕ...", title:"Я хочу ввести в тебе член і не рухатися, поки ти не почнеш стискати мене всередині.", detail:"Увійди повністю і залишся нерухомим, змушуючи її рухатися самій."},
+      {id:28, prefix:"ПОГАНИЙ ХЛОПЧИК КАЖЕ...", title:"Я зроблю тобі спанкінг під час сексу.", detail:"У позі рачки або зверху легко шльопай по сідницях, чергуючи з ласками."},
+      {id:29, prefix:"ПОГАНИЙ ХЛОПЧИК КАЖЕ...", title:"Я хочу, щоб ти стояла на колінах, а я буду трахати тебе в рот.", detail:"Тримай за волосся, входь у рот повільно і глибоко, контролюючи темп."},
+      {id:30, prefix:"ПОГАНИЙ ХЛОПЧИК КАЖЕ...", title:"Я буду пестити тебе руками до оргазму, потім відразу увійду в тебе.", detail:"Доведи її пальцями до оргазму, потім одразу увійди членом, продовжуй рух."},
+      {id:31, prefix:"ПОГАНИЙ ХЛОПЧИК КАЖЕ...", title:"Я хочу трахати тебе в позі наїзниці, тримаючи за стегна.", detail:"Вона зверху, він задає ритм, піднімаючи її за стегна."},
+      {id:32, prefix:"ПОГАНИЙ ХЛОПЧИК КАЖЕ...", title:"Я зроблю тобі масаж простати пальцем під час оральних ласк.", detail:"(якщо комфортно) введи палець в анус і масажуй, одночасно лижучи клітор."},
+      {id:33, prefix:"ПОГАНИЙ ХЛОПЧИК КАЖЕ...", title:"Я буду дражнити тебе вібратором на кліторі, поки не благатимеш увійти.", detail:"Використовуй вібратор на низькій швидкості, не давай скінчити."},
+      {id:34, prefix:"ПОГАНИЙ ХЛОПЧИК КАЖЕ...", title:"Я хочу підняти твої ноги на свої плечі і входити максимально глибоко.", detail:"Місіонерська з ногами на плечах — входь повільно і глибоко."},
+      {id:35, prefix:"ПОГАНИЙ ХЛОПЧИК КАЖЕ...", title:"Я зроблю тобі rimjob і кунілінгус одночасно.", detail:"Переходь від ануса до клітора і навпаки язиком."},
+      {id:36, prefix:"ПОГАНИЙ ХЛОПЧИК КАЖЕ...", title:"Я буду трахати тебе стоячи, піднявши одну ногу.", detail:"Підхопи одну її ногу, входь, тримай за поперек."},
+      {id:37, prefix:"ПОГАНИЙ ХЛОПЧИК КАЖЕ...", title:"Я хочу, щоб ти скінчила на моєму обличчі.", detail:"Сядь на обличчя і рухайся, поки не досягнеш оргазму."},
+      {id:38, prefix:"ПОГАНИЙ ХЛОПЧИК КАЖЕ...", title:"Я зроблю тобі повільний і чуттєвий секс в позі ложки з поцілунками в шию.", detail:"Повільні рухи, руки на грудях і кліторі."},
+      {id:39, prefix:"ПОГАНИЙ ХЛОПЧИК КАЖЕ...", title:"Я буду використовувати свій член, щоб дражнити твою точку G.", detail:"У позі рачки входь під кутом, що стимулює передню стінку."},
+      {id:40, prefix:"ПОГАНИЙ ХЛОПЧИК КАЖЕ...", title:"Я хочу зв’язати тебе повністю і робити все, що захочу.", detail:"Легке бондаж (руки + ноги), потім повний контроль — ласки, оральне, проникнення."},
+      {id:41, prefix:"ПОГАНИЙ ХЛОПЧИК КАЖЕ...", title:"Я буду смоктати твої соски, поки ти їздиш на мені.", detail:"Вона зверху, він посмоктує соски під час руху."},
+      {id:42, prefix:"ПОГАНИЙ ХЛОПЧИК КАЖЕ...", title:"Я хочу трахати тебе в душі, притиснувши до стіни.", detail:"Під гарячою водою, підхопи її, входь стоячи."},
+      {id:43, prefix:"ПОГАНИЙ ХЛОПЧИК КАЖЕ...", title:"Я зроблю тобі подвійну стимуляцію пальцями і язиком.", detail:"Два пальці в піхві, один в анусі + язик на кліторі."},
+      {id:44, prefix:"ПОГАНИЙ ХЛОПЧИК КАЖЕ...", title:"Я буду рухатися дуже повільно всередині тебе цілих 10 хвилин.", detail:"У будь-якій позі — мінімальні рухи, максимум відчуттів."},
+      {id:45, prefix:"ПОГАНИЙ ХЛОПЧИК КАЖЕ...", title:"Я хочу, щоб ти кричала моє ім’я, поки я тебе трахаю.", detail:"Інтенсивний секс, заохочуй голосно виражати задоволення."},
+      {id:46, prefix:"ПОГАНИЙ ХЛОПЧИК КАЖЕ...", title:"Я зроблю тобі еротичний масаж всього тіла перед проникненням.", detail:"Повний масаж з маслом від голови до п’ят, потім секс."},
+      {id:47, prefix:"ПОГАНИЙ ХЛОПЧИК КАЖЕ...", title:"Я буду використовувати дилдо на тобі, поки сам дивлюся.", detail:"Введи дилдо, пести її, спостерігай."},
+      {id:48, prefix:"ПОГАНИЙ ХЛОПЧИК КАЖЕ...", title:"Я хочу закінчити на твоїх грудях і розтерти.", detail:"Після сексу або орального — фінал на грудях, розмасти руками."},
+      {id:49, prefix:"ПОГАНИЙ ХЛОПЧИК КАЖЕ...", title:"Я буду цілувати твою піхву після оргазму, продовжуючи пестити.", detail:"Ніжні лизання після скінчення, щоб продовжити задоволення."},
+      {id:50, prefix:"ПОГАНИЙ ХЛОПЧИК КАЖЕ...", title:"Я хочу, щоб ми скінчили разом — я буду контролювати твій оргазм.", detail:"Скажіть один одному, коли близькі, і синхронізуйте рухи для спільного фіналу."}
+    ];
+
+    const tasksHer = [
+      {id:1, prefix:"РОЗПУСНА ДІВЧИНКА КАЖЕ...", title:"Я хочу осідлати тебе і влаштувати справжнє родео, рухаючись як хочу.", detail:"Сядь зверху в позі вершниці, контролюй швидкість і глибину, рухай стегнами вперед-назад і круговими рухами. Дивись йому в очі, торкайся своїх грудей."},
+      {id:2, prefix:"РОЗПУСНА ДІВЧИНКА КАЖЕ...", title:"Я буду використовувати свій язик, щоб задовольнити тебе повністю від яєчок до головки.", detail:"Поцілуй живіт, спускайся нижче, лижи яєчка, стовбур, головку. Використовуй руки і рот одночасно, роби глибокий мінет 3–5 хвилин."},
+      {id:3, prefix:"РОЗПУСНА ДІВЧИНКА КАЖЕ...", title:"Я хочу, щоб ти відчув мої груди на своєму члені.", detail:"Нанеси олію або слину, поклади член між грудьми і рухайся вгору-вниз, посмоктуючи головку."},
+      {id:4, prefix:"РОЗПУСНА ДІВЧИНКА КАЖЕ...", title:"Я зроблю тобі ніжний масаж всіх твоїх ерогенних зон.", detail:"Масажуй груди, соски, внутрішню сторону стегон, яєчка, промежину. Переходь до члена руками і губами."},
+      {id:5, prefix:"РОЗПУСНА ДІВЧИНКА КАЖЕ...", title:"Я хочу взяти твій член в рот і смоктати, поки ти не почнеш стогнати.", detail:"Повільний і глибокий мінет, чергуючи посмоктування і лизання, грайся язиком з вуздечкою."},
+      {id:6, prefix:"РОЗПУСНА ДІВЧИНКА КАЖЕ...", title:"Я буду дражнити тебе, проводячи своєю мокрою піхвою по твоєму члену.", detail:"Сядь зверху, три її губками по головці, не давай увійти повністю, поки він не почне благати."},
+      {id:7, prefix:"РОЗПУСНА ДІВЧИНКА КАЖЕ...", title:"Я хочу, щоб ти лежав, а я буду їздити на твоєму обличчі.", detail:"Сядь на його обличчя, рухай стегнами, щоб язик працював по клітору і входу."},
+      {id:8, prefix:"РОЗПУСНА ДІВЧИНКА КАЖЕ...", title:"Я зроблю тобі ручну роботу, використовуючи обидві руки і рот.", detail:"Одна рука на стовбурі, друга на яєчках, рот на головці — комбінована стимуляція."},
+      {id:9, prefix:"РОЗПУСНА ДІВЧИНКА КАЖЕ...", title:"Я хочу зв’язати твої руки і дразнити тебе своїм тілом.", detail:"Зафіксуй його руки, сідай зверху, трусися об нього, цілуй, але не давай увійти."},
+      {id:10, prefix:"РОЗПУСНА ДІВЧИНКА КАЖЕ...", title:"Я буду смоктати твої соски і пестити член одночасно.", detail:"Поцілуй груди, лижи соски, рукою або ротом працюй з членом."},
+      {id:11, prefix:"РОЗПУСНА ДІВЧИНКА КАЖЕ...", title:"Я хочу, щоб ти стояв, а я буду смоктати тебе на колінах.", detail:"На колінах перед ним, глибокий мінет, тримай за стегна або поперек."},
+      {id:12, prefix:"РОЗПУСНА ДІВЧИНКА КАЖЕ...", title:"Я зроблю тобі масаж простати пальцем під час мінету.", detail:"(якщо комфортно) введи змащений палець в анус і масажуй, одночасно смокчучи член."},
+      {id:13, prefix:"РОЗПУСНА ДІВЧИНКА КАЖЕ...", title:"Я хочу осідлати тебе задом наперед і показати тобі свою попку.", detail:"Поза вершниці задом, рухайся, дозволяючи йому бачити і торкатися сідниць."},
+      {id:14, prefix:"РОЗПУСНА ДІВЧИНКА КАЖЕ...", title:"Я буду дражнити твою головку язиком, поки ти не почнеш сіпатися.", detail:"Легкі лизання і посмоктування тільки головки, повільно і чуттєво."},
+      {id:15, prefix:"РОЗПУСНА ДІВЧИНКА КАЖЕ...", title:"Я хочу, щоб ми займалися сексом у позі 69.", detail:"Ляжте навпаки, вона смокче його, він лиже її одночасно."},
+      {id:16, prefix:"РОЗПУСНА ДІВЧИНКА КАЖЕ...", title:"Я буду рухатися на тобі дуже повільно, відчуваючи кожен сантиметр.", detail:"Вершниця — повільні глибокі рухи, стискай м’язи всередині."},
+      {id:17, prefix:"РОЗПУСНА ДІВЧИНКА КАЖЕ...", title:"Я хочу тертися своєю мокрою піхвою об твоє стегно.", detail:"Сядь на його стегно і рухайся, пестячи себе об нього."},
+      {id:18, prefix:"РОЗПУСНА ДІВЧИНКА КАЖЕ...", title:"Я зроблю тобі handjob з маслом і буду дивитися в очі.", detail:"Нанеси масло, повільно і ритмічно працюй руками, дивлячись йому в очі."},
+      {id:19, prefix:"РОЗПУСНА ДІВЧИНКА КАЖЕ...", title:"Я хочу, щоб ти лежав на спині, а я буду скакати на тобі швидко.", detail:"Вершниця — швидкий і глибокий темп до оргазму."},
+      {id:20, prefix:"РОЗПУСНА ДІВЧИНКА КАЖЕ...", title:"Я буду лизати твої яєчка і промежину, поки ти пестиш себе.", detail:"Голова між його ніг, лижи і посмоктуй яєчка, промежину."},
+      {id:21, prefix:"РОЗПУСНА ДІВЧИНКА КАЖЕ...", title:"Я хочу зробити тобі rimjob.", detail:"Розведи його сідниці і лижи анус круговими рухами, одночасно рукою на члені."},
+      {id:22, prefix:"РОЗПУСНА ДІВЧИНКА КАЖЕ...", title:"Я буду пестити тебе руками до краю, потім зупинятися (edging).", detail:"Доведи до межі оргазму 3–4 рази і зупиняйся."},
+      {id:23, prefix:"РОЗПУСНА ДІВЧИНКА КАЖЕ...", title:"Я хочу, щоб ти стояв рачки, а я буду пестити тебе ззаду.", detail:"Він на четвереньках, вона пестить член і яєчка ззаду, лиже."},
+      {id:24, prefix:"РОЗПУСНА ДІВЧИНКА КАЖЕ...", title:"Я зроблю тобі повний body worship — поцілую кожний сантиметр.", detail:"Починаючи від пальців ніг до голови, цілуй і лижи все тіло."},
+      {id:25, prefix:"РОЗПУСНА ДІВЧИНКА КАЖЕ...", title:"Я хочу трахатися з тобою в позі наїзниці, тримаючи тебе за горло.", detail:"Легко тримай за шию, контролюючи темп."},
+      {id:26, prefix:"РОЗПУСНА ДІВЧИНКА КАЖЕ...", title:"Я буду використовувати свій вібратор на собі, поки ти дивишся.", detail:"Покажи йому, як вона задовольняє себе вібратором."},
+      {id:27, prefix:"РОЗПУСНА ДІВЧИНКА КАЖЕ...", title:"Я хочу, щоб ти скінчив мені в рот, а я все проковтну.", detail:"Глибокий мінет до фіналу, ковтай."},
+      {id:28, prefix:"РОЗПУСНА ДІВЧИНКА КАЖЕ...", title:"Я зроблю тобі масаж члена грудьми і руками.", detail:"Titjob + ручна робота."},
+      {id:29, prefix:"РОЗПУСНА ДІВЧИНКА КАЖЕ...", title:"Я хочу, щоб ми займалися сексом стоячи перед дзеркалом.", detail:"Притисни його до себе спиною до дзеркала, щоб він бачив усе."},
+      {id:30, prefix:"РОЗПУСНА ДІВЧИНКА КАЖЕ...", title:"Я буду дражнити тебе, сідаючи на член тільки наполовину.", detail:"Вершниця — тільки поверхневі рухи, поки він не заблагає."},
+      {id:31, prefix:"РОЗПУСНА ДІВЧИНКА КАЖЕ...", title:"Я хочу зробити тобі повільний і глибокий мінет з очним контактом.", detail:"На колінах, дивлячись вгору, повільно ковтай повністю."},
+      {id:32, prefix:"РОЗПУСНА ДІВЧИНКА КАЖЕ...", title:"Я буду тертися об тебе всім тілом, як кішка.", detail:"Повне тіло-тіло тертя, пестити член стегнами і животом."},
+      {id:33, prefix:"РОЗПУСНА ДІВЧИНКА КАЖЕ...", title:"Я хочу, щоб ти лежав, а я буду скакати на тобі в зворотній вершниці.", detail:"Задом наперед, показуючи попку."},
+      {id:34, prefix:"РОЗПУСНА ДІВЧИНКА КАЖЕ...", title:"Я зроблю тобі edging руками і ротом.", detail:"Доведи до краю кілька разів."},
+      {id:35, prefix:"РОЗПУСНА ДІВЧИНКА КАЖЕ...", title:"Я хочу взяти контроль і командувати тобою під час сексу.", detail:"Говори, що робити, в якій позі, як швидко."},
+      {id:36, prefix:"РОЗПУСНА ДІВЧИНКА КАЖЕ...", title:"Я буду смоктати твої пальці, поки ти мене трахаєш.", detail:"Соси його пальці чуттєво під час проникнення."},
+      {id:37, prefix:"РОЗПУСНА ДІВЧИНКА КАЖЕ...", title:"Я хочу кінчити на твоєму члені, рухаючись сама.", detail:"Вершниця — рухайся, поки не скінчиш, стискаючи його."},
+      {id:38, prefix:"РОЗПУСНА ДІВЧИНКА КАЖЕ...", title:"Я зроблю тобі повний оральний масаж від ануса до головки.", detail:"Rimjob + мінет + яєчка."},
+      {id:39, prefix:"РОЗПУСНА ДІВЧИНКА КАЖЕ...", title:"Я хочу, щоб ти скінчив на моєму обличчі або грудях.", detail:"Після мінету або сексу — фінал на тілі."},
+      {id:40, prefix:"РОЗПУСНА ДІВЧИНКА КАЖЕ...", title:"Я буду пестити тебе дуже повільно цілих 15 хвилин.", detail:"Ручна робота або оральне в повільному темпі."},
+      {id:41, prefix:"РОЗПУСНА ДІВЧИНКА КАЖЕ...", title:"Я хочу осідлати тебе і крутити стегнами.", detail:"Кругові рухи стегнами в позі вершниці."},
+      {id:42, prefix:"РОЗПУСНА ДІВЧИНКА КАЖЕ...", title:"Я зроблю тобі footjob (пестити ногами).", detail:"Використовуй ступні і пальці ніг на члені (якщо комфортно)."},
+      {id:43, prefix:"РОЗПУСНА ДІВЧИНКА КАЖЕ...", title:"Я буду говорити брудні слова, поки роблю тобі мінет.", detail:"Мінет + dirty talk про те, як він великий, як вона хоче тощо."},
+      {id:44, prefix:"РОЗПУСНА ДІВЧИНКА КАЖЕ...", title:"Я хочу, щоб ми скінчили разом у позі ложки.", detail:"Лежачи на боці, вона ззаду контролює рух."},
+      {id:45, prefix:"РОЗПУСНА ДІВЧИНКА КАЖЕ...", title:"Я буду дражнити тебе, не дозволяючи скінчити, поки не скажеш «будь ласка».", detail:"Edging з verbal tease."},
+      {id:46, prefix:"РОЗПУСНА ДІВЧИНКА КАЖЕ...", title:"Я хочу зробити тобі surprise — раптовий глибокий мінет.", detail:"Несподівано опуститися і взяти повністю в рот."},
+      {id:47, prefix:"РОЗПУСНА ДІВЧИНКА КАЖЕ...", title:"Я буду використовувати свої м’язи всередині, стискаючи тебе.", detail:"У будь-якій позі — кегелі-вправи під час сексу."},
+      {id:48, prefix:"РОЗПУСНА ДІВЧИНКА КАЖЕ...", title:"Я хочу, щоб ти лежав, а я буду танцювати на тобі стриптиз перед сексом.", detail:"Еротичний танець, роздягання, тертя."},
+      {id:49, prefix:"РОЗПУСНА ДІВЧИНКА КАЖЕ...", title:"Я зроблю тобі післясексуальні ласки язиком і руками.", detail:"Після його оргазму — ніжно пестити і лизати, щоб продовжити задоволення."},
+      {id:50, prefix:"РОЗПУСНА ДІВЧИНКА КАЖЕ...", title:"Я хочу, щоб ми скінчили разом, дивлячись один одному в очі.", detail:"Будь-яка поза обличчям до обличчя, синхронізувати рухи і дихання для спільного оргазму."}
+    ];
+
+    // ====================== ГЛОБАЛЬНІ ЗМІННІ ======================
+    let currentDeck = 'him';
+    let usedCards = new Set();
+    let currentTask = null;
+    let lastWasHim = Math.random() > 0.5;
+    let sessionMaxTasks = 50;
+    let drawnThisSession = 0;
+
+    // ====================== ДОПОМІЖНІ ФУНКЦІЇ ======================
+    function getPool() {
+      if (currentDeck === 'him') return tasksHim;
+      if (currentDeck === 'her') return tasksHer;
+      if (currentDeck === 'mixed') return [...tasksHim, ...tasksHer];
+      return null;
+    }
+
+    function getRandomTask() {
+      if (sessionMaxTasks !== 999 && drawnThisSession >= sessionMaxTasks) {
+        alert(`Ви вже витягнули ${sessionMaxTasks} завдань у цій сесії! Скинь гру, щоб почати нову.`);
+        return null;
+      }
+
+      if (currentDeck === 'alternate') {
+        const pool = lastWasHim ? tasksHer : tasksHim;
+        const available = pool.filter(t => !usedCards.has(`${t.id}-${lastWasHim ? 'her' : 'him'}`));
+        if (available.length === 0) return null;
+        const task = available[Math.floor(Math.random() * available.length)];
+        usedCards.add(`${task.id}-${lastWasHim ? 'her' : 'him'}`);
+        lastWasHim = !lastWasHim;
+        drawnThisSession++;
+        return task;
+      }
+
+      const pool = getPool();
+      const available = pool.filter(t => !usedCards.has(currentDeck === 'mixed' ? `${t.id}-m` : `${t.id}-${currentDeck}`));
+      if (available.length === 0) return null;
+
+      const task = available[Math.floor(Math.random() * available.length)];
+      usedCards.add(currentDeck === 'mixed' ? `${task.id}-m` : `${task.id}-${currentDeck}`);
+      drawnThisSession++;
+      return task;
+    }
+
+    function updateRemaining() {
+      let total = (currentDeck === 'alternate' || currentDeck === 'mixed') 
+        ? tasksHim.length + tasksHer.length 
+        : (currentDeck === 'him' ? tasksHim.length : tasksHer.length);
+      
+      const remaining = sessionMaxTasks === 999 
+        ? Math.max(0, total - Array.from(usedCards).filter(k => {
+            if (currentDeck === 'alternate') return true;
+            if (currentDeck === 'mixed') return k.includes('-m');
+            return k.endsWith(`-${currentDeck}`);
+          }).length)
+        : Math.max(0, sessionMaxTasks - drawnThisSession);
+      
+      document.getElementById('remaining-count').textContent = remaining;
+    }
+
+    function selectDeck(deck) {
+      currentDeck = deck;
+      const nameEl = document.getElementById('deck-name');
+      nameEl.textContent = deck === 'him' ? 'Поганий хлопчик' : 
+                           deck === 'her' ? 'Розпусна дівчинка' : 
+                           deck === 'mixed' ? 'Змішана колода' : 'Для двох (по черзі)';
+      resetCard();
+      updateRemaining();
+    }
+
+    function drawCard() {
+      const task = getRandomTask();
+      if (!task) return;
+      currentTask = task;
+      document.getElementById('card-back').classList.add('hidden');
+      document.getElementById('card-front').classList.remove('hidden');
+      document.getElementById('prefix').textContent = task.prefix;
+      document.getElementById('task-title').innerHTML = `<span class="text-pink-200">${task.title}</span>`;
+      document.getElementById('task-detail').innerHTML = `<p class="leading-relaxed">${task.detail}</p>`;
+      updateRemaining();
+    }
+
+    function completeTask(e) {
+      if (e) e.stopImmediatePropagation();
+      if (!currentTask) return;
+      addToHistory(currentTask);
+      resetCard();
+    }
+
+    function nextCard(e) {
+      if (e) e.stopImmediatePropagation();
+      resetCard();
+      setTimeout(drawCard, 300);
+    }
+
+    function addToHistory(task) {
+      const history = document.getElementById('history');
+      const div = document.createElement('div');
+      div.className = "bg-white/10 backdrop-blur rounded-2xl p-5 text-sm border border-white/10";
+      div.innerHTML = `<div class="text-pink-400 text-xs mb-1">${task.prefix}</div><div class="font-semibold">${task.title}</div>`;
+      history.prepend(div);
+      if (history.children.length > 12) history.lastElementChild.remove();
+    }
+
+    function resetCard() {
+      currentTask = null;
+      document.getElementById('card-back').classList.remove('hidden');
+      document.getElementById('card-front').classList.add('hidden');
+    }
+
+    function resetGame() {
+      if (confirm('Скинути всю гру і повернути всі картки?')) {
+        usedCards.clear();
+        drawnThisSession = 0;
+        lastWasHim = Math.random() > 0.5;
+        document.getElementById('history').innerHTML = '';
+        resetCard();
+        updateRemaining();
+      }
+    }
+
+    function showSection(section) {
+      document.querySelectorAll('section').forEach(s => s.classList.add('hidden'));
+      document.getElementById(section).classList.remove('hidden');
+      if (section === 'game') updateRemaining();
+    }
+
+    // ====================== МОДАЛКА ======================
+    function startGameSetup() {
+      document.getElementById('setup-modal').classList.remove('hidden');
+      document.getElementById('setup-modal').classList.add('flex');
+    }
+
+    function setMaxTasks(num) {
+      sessionMaxTasks = num;
+      drawnThisSession = 0;
+      hideSetupModal();
+      showSection('game');
+      resetCard();
+      updateRemaining();
+    }
+
+    function hideSetupModal() {
+      const modal = document.getElementById('setup-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    // ====================== ЗАПУСК ======================
+    window.onload = () => {
+      console.log('%c✅ Гра «ХОЧУ ТЕБЕ» — обмеження кількості завдань працює!', 'color:#ff1493; font-size:22px; font-weight:bold');
+      showSection('home');
+    };
+  </script>
+</body>
+</html>

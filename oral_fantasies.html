@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Оральні Фантазії • Гра для двох (18+)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Inter:wght@400;500;600;700&display=swap');
+        body { font-family: 'Inter', system_ui, sans-serif; }
+        .title-font { font-family: 'Playfair Display', sans-serif; }
+        .board-container { 
+            background: linear-gradient(145deg, #1a0033, #2e0044); 
+            border: 12px solid #ff2d95; 
+        }
+        .cell { 
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); 
+            position: relative; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            font-weight: 700; 
+            background: rgba(255,255,255,0.07); 
+            border: 2px solid rgba(255,255,255,0.15); 
+            border-radius: 14px; 
+            overflow: hidden; 
+            font-size: 1.1rem;
+        }
+        .cell:hover { transform: scale(1.08); }
+        .player-token { 
+            position: absolute; 
+            font-size: 1.75rem; 
+            z-index: 30; 
+            animation: float 1.8s infinite; 
+        }
+        @keyframes float { 50% { transform: translateY(-6px); } }
+
+        /* Адаптивність для дошки */
+        @media (max-width: 640px) {
+            .cell { font-size: 0.95rem; min-height: 38px; }
+            .player-token { font-size: 1.4rem; }
+        }
+        @media (max-width: 480px) {
+            .cell { font-size: 0.85rem; min-height: 34px; }
+        }
+    </style>
+</head>
+<body class="bg-zinc-950 text-white min-h-screen">
+
+<div class="max-w-screen-2xl mx-auto">
+    <!-- NAVBAR – адаптивний -->
+    <div class="border-b border-pink-500/30 bg-black/80 backdrop-blur sticky top-0 z-50">
+        <div class="px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <div class="text-4xl">💋🍒</div>
+                <h1 class="title-font text-3xl sm:text-4xl lg:text-5xl font-bold bg-gradient-to-r from-pink-400 to-purple-400 bg-clip-text text-transparent">ОРАЛЬНІ ФАНТАЗІЇ</h1>
+            </div>
+            
+            <div class="flex items-center gap-4 sm:gap-6 w-full sm:w-auto justify-center sm:justify-end">
+                <div class="flex items-center gap-2">
+                    <i class="fa-solid fa-clock text-pink-400"></i>
+                    <span id="global-timer" class="font-mono text-2xl sm:text-3xl font-bold">00:00</span>
+                </div>
+                
+                <button onclick="showRules()" 
+                        class="flex items-center gap-2 hover:text-pink-400 text-sm sm:text-base">
+                    <i class="fa-solid fa-book"></i> ПРАВИЛА
+                </button>
+                
+                <button onclick="drawQuestionCard()" 
+                        class="bg-gradient-to-r from-purple-500 to-pink-500 px-5 sm:px-6 py-3 rounded-3xl font-medium flex items-center gap-2 text-sm sm:text-base whitespace-nowrap">
+                    <i class="fa-solid fa-question-circle"></i> КАРТКА ПИТАННЯ
+                </button>
+                
+                <button onclick="restartGame()" 
+                        class="text-pink-400 hover:text-white flex items-center gap-1 text-sm sm:text-base">
+                    <i class="fa-solid fa-rotate"></i> НОВА ГРА
+                </button>
+            </div>
+
+            <!-- Гравці -->
+            <div class="flex items-center gap-3">
+                <div onclick="editNames()" 
+                     class="bg-blue-600 hover:bg-blue-700 px-4 sm:px-6 py-2.5 rounded-3xl cursor-pointer flex items-center text-sm sm:text-base">
+                    <i class="fa-solid fa-mars mr-2"></i><span id="p1-name">Він</span>
+                </div>
+                <div class="text-pink-400 text-3xl">VS</div>
+                <div onclick="editNames()" 
+                     class="bg-pink-600 hover:bg-pink-700 px-4 sm:px-6 py-2.5 rounded-3xl cursor-pointer flex items-center text-sm sm:text-base">
+                    <i class="fa-solid fa-venus mr-2"></i><span id="p2-name">Вона</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="flex flex-col xl:flex-row gap-6 lg:gap-8 p-4 sm:p-6 lg:p-8">
+        <!-- Дошка -->
+        <div class="flex-1">
+            <div class="board-container rounded-3xl p-4 sm:p-6 lg:p-8">
+                <div class="flex flex-col sm:flex-row justify-between items-center mb-6 gap-4">
+                    <div id="current-turn" class="text-2xl sm:text-3xl font-semibold flex items-center gap-3"></div>
+                    
+                    <div onclick="rollDice()" id="dice-btn" 
+                         class="cursor-pointer w-24 h-24 sm:w-28 sm:h-28 bg-gradient-to-br from-amber-400 to-pink-500 rounded-3xl flex items-center justify-center text-7xl sm:text-8xl hover:scale-110 transition-transform shadow-2xl">
+                        🎲
+                    </div>
+                    
+                    <div id="roll-result" class="text-6xl sm:text-8xl font-black text-amber-300">—</div>
+                </div>
+                
+                <!-- Дошка -->
+                <div id="board" class="grid grid-cols-7 sm:grid-cols-8 md:grid-cols-10 gap-2 sm:gap-3 p-3 sm:p-5 bg-black/40 rounded-3xl"></div>
+                
+                <div class="mt-6 flex flex-wrap justify-center gap-6 sm:gap-12 text-xs sm:text-sm font-medium">
+                    <div class="flex items-center gap-2">♂️ Він — <span id="pos1" class="text-blue-400 font-bold">0</span></div>
+                    <div class="flex items-center gap-2">♀️ Вона — <span id="pos2" class="text-pink-400 font-bold">0</span></div>
+                    <div class="text-pink-400 font-bold flex items-center gap-2"><i class="fa-solid fa-flag-checkered"></i> ФІНІШ — 69</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Панель останнього завдання -->
+        <div class="xl:w-96 flex-shrink-0">
+            <div onclick="showLastTask()" id="last-task-panel" 
+                 class="bg-gradient-to-br from-pink-900/70 to-purple-900/70 rounded-3xl p-6 cursor-pointer min-h-[200px] sm:min-h-[240px] flex flex-col">
+                <div class="uppercase text-xs tracking-widest text-pink-300">ОСТАННЄ ЗАВДАННЯ</div>
+                <div id="last-task-text" class="flex-1 text-base sm:text-lg leading-tight mt-4"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- МОДАЛКА ПРАВИЛ -->
+<div id="rules-modal" onclick="if(event.target===this)hideRules()" 
+     class="hidden fixed inset-0 bg-black/95 flex items-center justify-center z-[9999] p-4">
+    <div onclick="event.stopImmediatePropagation()" 
+         class="modal bg-zinc-900 w-full max-w-2xl mx-auto rounded-3xl p-6 sm:p-8 max-h-[90vh] overflow-auto">
+        <h2 class="title-font text-3xl sm:text-4xl mb-6 text-center">Правила гри «Оральні Фантазії»</h2>
+        <div class="prose prose-invert text-white/90 space-y-4 text-base">
+            <p>По черзі кидайте кубик і рухайте фішку. Виконуйте завдання з клітинки.</p>
+            <p><strong>Мета:</strong> першим дійти до клітинки <span class="text-pink-400 font-bold">69</span> 🔥</p>
+            <p class="text-center text-pink-400">Грайте з пристрастю, чесно та з повною згодою ❤️</p>
+        </div>
+        <button onclick="hideRules()" 
+                class="mt-10 w-full py-5 sm:py-6 bg-pink-500 text-xl rounded-3xl">Зрозуміло, починаємо!</button>
+    </div>
+</div>
+
+<!-- МОДАЛКА КАРТКИ ПИТАННЯ -->
+<div id="question-modal" onclick="if(event.target===this)hideQuestionModal()" 
+     class="hidden fixed inset-0 bg-black/95 flex items-center justify-center z-[9999] p-4">
+    <div onclick="event.stopImmediatePropagation()" 
+         class="modal bg-white text-zinc-900 w-full max-w-lg mx-auto rounded-3xl p-6 sm:p-8">
+        <div class="text-6xl text-center mb-6">❓</div>
+        <p id="question-text" class="text-xl sm:text-2xl font-medium text-center mb-8"></p>
+        <div id="question-answers" class="space-y-4"></div>
+        <button onclick="hideQuestionModal()" 
+                class="mt-8 w-full py-5 bg-pink-600 text-white text-xl rounded-3xl">Закрити</button>
+    </div>
+</div>
+
+<!-- МОДАЛКА ЗАВДАННЯ -->
+<div id="task-modal" onclick="if(event.target===this)hideTaskModal()" 
+     class="hidden fixed inset-0 bg-black/95 flex items-center justify-center z-[9999] p-4">
+    <div onclick="event.stopImmediatePropagation()" 
+         class="modal bg-gradient-to-b from-[#1f0033] to-[#3a0044] w-full max-w-2xl mx-auto rounded-3xl p-6 sm:p-10 text-center border-4 border-pink-400">
+        <div id="task-emoji" class="text-7xl sm:text-8xl mb-6"></div>
+        <div id="task-badge" class="inline-block px-6 sm:px-8 py-2 text-sm font-bold rounded-3xl mb-6"></div>
+        <h2 id="task-text-main" class="text-2xl sm:text-3xl font-semibold mb-8"></h2>
+        <div class="my-8 sm:my-10">
+            <div class="text-pink-300 text-sm mb-3">ЧАС НА ЗАВДАННЯ</div>
+            <div id="task-timer" class="font-mono text-6xl sm:text-8xl font-bold">01:30</div>
+            <div class="mt-4 h-3 bg-white/20 rounded-full overflow-hidden">
+                <div id="timer-progress" class="h-3 bg-gradient-to-r from-pink-500 to-purple-500 w-full transition-all"></div>
+            </div>
+        </div>
+        <div id="task-hint" class="text-white/80 mb-8 text-base"></div>
+        <div class="flex flex-col sm:flex-row gap-4">
+            <button onclick="pauseTaskTimer()" id="pause-btn" 
+                    class="flex-1 py-6 border border-white/30 rounded-3xl flex items-center justify-center gap-3">ПАУЗА</button>
+            <button onclick="finishTask()" 
+                    class="flex-1 py-6 bg-gradient-to-r from-pink-500 to-purple-600 rounded-3xl font-medium">ВИКОНАНО ✓</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // === ВСІ ДАНІ ТА ЛОГІКА БЕЗ ЗМІН ===
+    let players = [
+        {id:1, name:"Він", position:0, emoji:"♂️", color:"blue"},
+        {id:2, name:"Вона", position:0, emoji:"♀️", color:"pink"}
+    ];
+    let currentTurn = 0;
+    let lastTask = null;
+    let gameStartTime = Date.now();
+    let taskTimerInterval = null;
+    let taskTimeLeft = 90;
+
+    const tasksDB = {
+        special: [
+            {t:"Кинь кубик ще раз!", e:"🎲"},
+            {t:"Пропускаєш свій наступний хід", e:"⏭️"},
+            {t:"Цукерка — пропуск ходу + поцілунок у будь-яке місце", e:"🍭"},
+            {t:"Зніми одну частину одягу з партнера", e:"👕"},
+            {t:"Зроби ковток свого напою", e:"🥃"},
+            {t:"Пов’язка на очі на наступні два ходи", e:"🕶️"}
+        ],
+        forHer: [
+            {t:"Ніжно масажуй її груди, живіт і стегна", e:"👐"},
+            {t:"Повільно цілуй її шию, вуха та ключиці", e:"😘"},
+            {t:"Ласкай її клітор пальцями повільно і ніжно", e:"👆"},
+            {t:"Зроби їй еротичний масаж спини та сідниць", e:"💆‍♀️"},
+            {t:"Шепчи їй компліменти на вухо", e:"🗣️"},
+            {t:"Цілуй кожний сантиметр її тіла", e:"🌍"}
+        ],
+        forHim: [
+            {t:"Повільний і мокрий мінет", e:"🍆"},
+            {t:"Ласкай його член руками та язиком", e:"👅"},
+            {t:"Масажуй і цілуй його яєчка", e:"🥜"},
+            {t:"Глибокий мінет з поглядом в очі", e:"👀"},
+            {t:"Зроби йому еротичний стриптиз", e:"💃"},
+            {t:"Грайся з його сосками язиком і пальцями", e:"😈"}
+        ],
+        shared: [
+            {t:"69 класична — 45 секунд", e:"🔄"},
+            {t:"Глибокий пристрасний поцілунок", e:"💋"},
+            {t:"Взаємний еротичний масаж усього тіла", e:"👐"},
+            {t:"Танцюйте повільний еротичний танець", e:"💃"},
+            {t:"Говоріть один одному dirty talk", e:"🗣️"},
+            {t:"Поцілунки по всьому тілу один одного", e:"🌍"}
+        ],
+        hot: [
+            {t:"Пов’язка на очі + повна свобода дій партнера", e:"🕶️"},
+            {t:"Інтенсивний секс у будь-якій позі", e:"🌋"},
+            {t:"Фінальний 69 до оргазму (якщо хочете)", e:"💦"},
+            {t:"Виконай найпотаємніше бажання партнера", e:"🔥"},
+            {t:"Домінуй над партнером 60 секунд", e:"👑"},
+            {t:"Найвідвертіше бажання, яке ти досі приховував(ла)", e:"😈"}
+        ]
+    };
+
+const tasksDB1 = {
+  special: [
+    {t:"Кинь кубик ще раз!", e:"🎲"},
+    {t:"Пропускаєш свій наступний хід", e:"⏭️"},
+    {t:"Цукерка — пропуск ходу + ніжний поцілунок", e:"🍭"},
+    {t:"Зніми одну частину одягу з партнера", e:"👕"},
+    {t:"Зроби ковток свого напою", e:"🥃"},
+    {t:"Пов’язка на очі на наступні два ходи", e:"🕶️"},
+    {t:"Зроби масаж плечей партнеру 30 секунд", e:"💆"},
+    {t:"Подаруй партнеру 3 компліменти", e:"❤️"}
+  ],
+  forHer: [
+    {t:"Ніжно масажуй її груди, живіт і стегна", e:"👐"},
+    {t:"Повільно цілуй її шию, вуха та ключиці", e:"😘"},
+    {t:"Шепчи їй ніжні компліменти на вухо", e:"🗣️"},
+    {t:"Цілуй кожний сантиметр її тіла зверху вниз", e:"🌍"},
+    {t:"Ніжно глади її волосся та обличчя", e:"🌸"},
+    {t:"Зроби їй еротичний масаж спини", e:"💆‍♀️"},
+    {t:"Цілуй її долоні та пальці", e:"💋"},
+    {t:"Ніжно масажуй її ступні", e:"🦶"},
+    {t:"Обійми її ззаду і цілуй у шию", e:"🤗"}
+  ],
+  forHim: [
+    {t:"Ніжно масажуй його груди та живіт", e:"👐"},
+    {t:"Повільно цілуй його шию та вуха", e:"😘"},
+    {t:"Шепчи йому ніжні компліменти на вухо", e:"🗣️"},
+    {t:"Цілуй кожний сантиметр його тіла", e:"🌍"},
+    {t:"Ніжно глади його волосся", e:"🌸"},
+    {t:"Зроби йому еротичний масаж спини", e:"💆‍♂️"},
+    {t:"Цілуй його долоні та пальці", e:"💋"},
+    {t:"Обійми його ззаду і цілуй у шию", e:"🤗"}
+  ],
+  shared: [
+    {t:"Глибокий романтичний поцілунок", e:"💋"},
+    {t:"Взаємний повільний еротичний масаж", e:"👐"},
+    {t:"Танцюйте повільний танець обличчям до обличчя", e:"💃"},
+    {t:"Дивіться один одному в очі 30 секунд", e:"👀"},
+    {t:"Обійміться голяком і просто дихайте разом", e:"🤗"},
+    {t:"Поцілунки по всьому тілу один одного", e:"🌍"},
+    {t:"Ніжно гладьте один одного по спині", e:"👐"},
+    {t:"Розкажіть один одному, що вам подобається", e:"🗣️"}
+  ],
+  hot: [
+    {t:"Пов’язка + ніжні доторки по всьому тілу", e:"🕶️"},
+    {t:"Виконай найромантичніше бажання партнера", e:"❤️"},
+    {t:"Повільний секс з максимальним контактом", e:"🔥"},
+    {t:"Найвідвертіше «я тебе кохаю» з поцілунками", e:"😍"},
+    {t:"Ніжний секс у місіонерській позі з поцілунками", e:"💋"}
+  ]
+};
+
+const tasksDB2 = {
+  special: [
+    {t:"Кинь кубик ще раз!", e:"🎲"},
+    {t:"Пропускаєш хід", e:"⏭️"},
+    {t:"Зніми дві частини одягу", e:"👕"},
+    {t:"Зроби ковток + пристрасний поцілунок", e:"🥃"},
+    {t:"Пов’язка на очі на 2 ходи", e:"🕶️"},
+    {t:"Зроби 3 сильних поцілунки", e:"💋"},
+    {t:"Скажи партнеру 3 брудних компліменти", e:"🗣️"},
+    {t:"Зроби легке шльопання по сідницях", e:"🍑"}
+  ],
+  forHer: [
+    {t:"Сильно стискай її сідниці під час поцілунку", e:"🍑"},
+    {t:"Грубо, але ніжно кусай її шию", e:"😈"},
+    {t:"Сильний масаж її грудей", e:"👐"},
+    {t:"Глибоко цілуй її стегна", e:"🦵"},
+    {t:"Сильні поцілунки по всьому тілу", e:"💋"},
+    {t:"Ласкай її клітор пальцями інтенсивно", e:"👆"},
+    {t:"Зроби їй сильний масаж сідниць", e:"🍑"},
+    {t:"Грубо цілуй її соски", e:"😈"},
+    {t:"Сильний поцілунок з укусом", e:"💋"}
+  ],
+  forHim: [
+    {t:"Глибокий і пристрасний мінет", e:"🍆"},
+    {t:"Сильно стискай його сідниці", e:"🍑"},
+    {t:"Грубо грайся з його сосками", e:"😈"},
+    {t:"Сильні поцілунки по всьому тілу", e:"💋"},
+    {t:"Глибоке горло", e:"😈"},
+    {t:"Сильний масаж його стегон", e:"👐"},
+    {t:"Грубо грайся з його членом", e:"🍆"},
+    {t:"Сильний поцілунок з укусом", e:"💋"}
+  ],
+  shared: [
+    {t:"Пристрасний поцілунок з укусом", e:"💋"},
+    {t:"69 з сильними рухами", e:"🔥"},
+    {t:"Сильний взаємний масаж", e:"👐"},
+    {t:"Говоріть один одному відверті dirty talk", e:"🗣️"},
+    {t:"Інтенсивні поцілунки по всьому тілу", e:"🌍"},
+    {t:"Сильна взаємна стимуляція руками", e:"✋"},
+    {t:"Пристрасний секс у будь-якій позі", e:"🌋"}
+  ],
+  hot: [
+    {t:"Пов’язка + повна свобода дій", e:"🕶️"},
+    {t:"Інтенсивний пристрасний секс", e:"🌋"},
+    {t:"Домінуй над партнером 60 секунд", e:"👑"},
+    {t:"Найвідвертіше бажання без цензури", e:"😈"},
+    {t:"Легке шльопання по сідницях", e:"🍑"},
+    {t:"Сильний dirty talk під час ласок", e:"🗣️"}
+  ]
+};
+
+const tasksDB3 = {
+  special: [
+    {t:"Кинь кубик ще раз!", e:"🎲"},
+    {t:"Пропускаєш хід", e:"⏭️"},
+    {t:"Зроби еротичний стриптиз 15 секунд", e:"💃"},
+    {t:"Цукерка — поцілунок + комплімент", e:"🍭"},
+    {t:"Зміни роль (хто зараз домінує)", e:"🔄"},
+    {t:"Покажи партнеру свій найспокусливіший погляд", e:"😏"},
+    {t:"Зроби 3 легкі шльопання по сідницях", e:"🍑"},
+    {t:"Пов’язка на очі на 1 хід", e:"🕶️"}
+  ],
+  forHer: [
+    {t:"Зроби йому танець на колінах", e:"💃"},
+    {t:"Дражни його, не торкаючись руками", e:"😏"},
+    {t:"Шепчи йому брудні компліменти на вухо", e:"🗣️"},
+    {t:"Грайся з ним язиком по всьому тілу", e:"👅"},
+    {t:"Покажи, як ти себе торкаєш", e:"🔥"},
+    {t:"Зроби йому легкий стриптиз", e:"💃"},
+    {t:"Дражни його головку язиком", e:"💦"},
+    {t:"Сядь на нього зверху і повільно рухайся", e:"🪑"}
+  ],
+  forHim: [
+    {t:"Зроби їй танець на колінах", e:"💃"},
+    {t:"Дражни її, не торкаючись руками", e:"😏"},
+    {t:"Шепчи їй брудні компліменти на вухо", e:"🗣️"},
+    {t:"Грайся з нею язиком по всьому тілу", e:"👅"},
+    {t:"Зроби їй легкий стриптиз", e:"💃"},
+    {t:"Дражни її клітор язиком", e:"👅"},
+    {t:"Сядь на неї зверху і повільно рухайся", e:"🪑"}
+  ],
+  shared: [
+    {t:"Гра «хто перший засміється» з поцілунками", e:"😂"},
+    {t:"Взаємне дражнення без доторків", e:"😏"},
+    {t:"Еротична гра в «правда чи дія»", e:"🎲"},
+    {t:"Танцюйте один перед одним", e:"💃"},
+    {t:"Гра «дзеркало» — повторюй рухи партнера", e:"🪞"},
+    {t:"Спробуйте одночасно дражнити один одного", e:"🔥"},
+    {t:"Гра «хто довше витримає без оргазму»", e:"⏳"}
+  ],
+  hot: [
+    {t:"Пов’язка + інтенсивне дражнення", e:"🕶️"},
+    {t:"Гра «хто витримає довше»", e:"⏳"},
+    {t:"Найгарячіше бажання, яке ти приховував", e:"🔥"},
+    {t:"Рольова гра 60 секунд", e:"🎭"},
+    {t:"Повна свобода дій на 90 секунд", e:"🌋"}
+  ]
+};
+
+const tasksDB4 = {
+  special: [
+    {t:"Пов’язка на очі на 2 ходи", e:"🕶️"},
+    {t:"Пропускаєш хід (покарання)", e:"⏭️"},
+    {t:"Зніми все, що захоче партнер", e:"👕"},
+    {t:"Скажи «так, хазяїне/хазяйко» 3 рази", e:"🙏"},
+    {t:"Руки за голову на 30 секунд", e:"⛓️"},
+    {t:"Легке шльопання по сідницях", e:"🍑"},
+    {t:"Попроси дозволу на наступний хід", e:"🙏"},
+    {t:"Зроби 5 присідань перед партнером", e:"🧎"}
+  ],
+  forHer: [
+    {t:"На колінах перед ним 30 сек", e:"🧎‍♀️"},
+    {t:"Проси дозволу на кожен поцілунок", e:"🙏"},
+    {t:"Руки за головою — він контролює", e:"⛓️"},
+    {t:"Легке шльопання по сідницях", e:"🍑"},
+    {t:"Будь покірною 60 секунд", e:"🧎‍♀️"},
+    {t:"Проси дозволу на дотик", e:"🙏"}
+  ],
+  forHim: [
+    {t:"На колінах перед нею 30 сек", e:"🧎‍♂️"},
+    {t:"Проси дозволу на кожен дотик", e:"🙏"},
+    {t:"Руки за головою — вона контролює", e:"⛓️"},
+    {t:"Легке шльопання по сідницях", e:"🍑"},
+    {t:"Будь покірним 60 секунд", e:"🧎‍♂️"}
+  ],
+  shared: [
+    {t:"Один домінує, інший підкоряється 60 сек", e:"👑"},
+    {t:"Легке шльопання по сідницях", e:"🍑"},
+    {t:"Команди «не рухайся»", e:"🛑"},
+    {t:"Гра в «хазяїн і раб»", e:"⛓️"},
+    {t:"Попроси дозволу на оргазм", e:"🙏"},
+    {t:"Контроль дихання під час ласок", e:"🌬️"}
+  ],
+  hot: [
+    {t:"Повна покора партнеру 90 сек", e:"⛓️"},
+    {t:"Домінування + dirty talk", e:"😈"},
+    {t:"Найсильніше бажання домінування", e:"🔥"},
+    {t:"Пов’язка + контроль", e:"🕶️"},
+    {t:"Гра «хто витримає більшу покору»", e:"👑"}
+  ]
+};
+
+const tasksDB5 = {
+  special: [
+    {t:"Кинь кубик ще раз!", e:"🎲"},
+    {t:"Зміни роль (хто зараз домінує)", e:"🔄"},
+    {t:"Рольова гра 30 сек", e:"🎭"},
+    {t:"Зніми костюм ролі", e:"👔"},
+    {t:"Пов’язка на очі + рольова гра", e:"🕶️"}
+  ],
+  forHer: [
+    {t:"Будь його «покірною служницею»", e:"🧎‍♀️"},
+    {t:"Будь його «гарячою вчителькою»", e:"👩‍🏫"},
+    {t:"Будь його «спокусливою сусідкою»", e:"😈"},
+    {t:"Будь його «принцесою, яку треба врятувати»", e:"👸"},
+    {t:"Будь його «секретаркою»", e:"💼"},
+    {t:"Будь його «вампіршею»", e:"🧛‍♀️"}
+  ],
+  forHim: [
+    {t:"Будь її «суворим босом»", e:"👔"},
+    {t:"Будь її «пристрасним масажистом»", e:"💆‍♂️"},
+    {t:"Будь її «незнайомцем з бару»", e:"🕴️"},
+    {t:"Будь її «лицарем»", e:"🛡️"},
+    {t:"Будь її «вампіром»", e:"🧛‍♂️"},
+    {t:"Будь її «поліцейським»", e:"🚔"}
+  ],
+  shared: [
+    {t:"Рольова гра «лікар і пацієнтка»", e:"🩺"},
+    {t:"Рольова гра «поліцейський і злочинець»", e:"🚔"},
+    {t:"Рольова гра «вчитель і учениця»", e:"📚"},
+    {t:"Рольова гра «хазяїн і раб»", e:"⛓️"},
+    {t:"Рольова гра «бос і секретарка»", e:"💼"},
+    {t:"Рольова гра «вампір і жертва»", e:"🧛"}
+  ],
+  hot: [
+    {t:"Повна рольова гра без зупинки", e:"🎭"},
+    {t:"Найсміливіша рольова фантазія", e:"🔥"},
+    {t:"Рольова гра «хазяїн і раб»", e:"⛓️"},
+    {t:"Рольова гра з пов’язкою", e:"🕶️"},
+    {t:"Рольова гра до оргазму", e:"💦"}
+  ]
+};
+
+    const questionCards = [
+        {q:"Яка довжина найбільшого члена у світі?", a:["36.8 см","42 см","48 см","Головне — вміння"]},
+        {q:"Правда чи брехня: чим більша стопа — тим більший член?", a:["Брехня"]},
+        {q:"Який відсоток жінок імітують оргазм?", a:["70%"]},
+        {q:"Скільки приблизно сперматозоїдів у чайній ложці?", a:["300 мільйонів"]},
+        {q:"Правда чи брехня: оргазм та еякуляція — одне й те саме?", a:["Брехня"]},
+        {q:"Який овоч давні єгиптяни вважали афродизіаком?", a:["Огірок"]},
+        {q:"Скільки оргазмів може отримати чоловік за годину?", a:["1-3","2-10","3-16"]},
+        {q:"Правда чи брехня: чим більша в чоловіка стопа, тим більший член?", a:["Брехня"]},
+        {q:"Який відсоток жінок досягають оргазму тільки від проникнення?", a:["20-30%"]},
+        {q:"Скільки часу в середньому триває жіночий оргазм?", a:["15-25 секунд"]},
+        {q:"Правда чи брехня: сперма містить калорії?", a:["Правда (близько 5-7 ккал на чайну ложку)"]},
+        {q:"Яка найчутливіша зона у більшості чоловіків?", a:["Головка члена"]},
+        {q:"Правда чи брехня: жінки можуть мати кілька оргазмів поспіль?", a:["Правда"]},
+        {q:"Скільки часу в середньому потрібно жінці, щоб досягти оргазму?", a:["10-20 хвилин"]},
+        {q:"Яка найпопулярніша фантазія серед чоловіків?", a:["Секс з двома жінками"]},
+        {q:"Правда чи брехня: розмір члена впливає на задоволення жінки?", a:["Брехня (важливі техніка та емоції)"]},
+        {q:"Скільки разів на день в середньому чоловік думає про секс?", a:["19 разів"]},
+        {q:"Яка частина тіла найбільше збуджує більшість жінок?", a:["Шия"]},
+        {q:"Правда чи брехня: мастурбація шкодить потенції?", a:["Брехня"]},
+        {q:"Яка найдовша зафіксована ерекція?", a:["Більше 4 годин (пріапізм)"]}
+    ];
+
+
+    function startGlobalTimer() {
+        setInterval(() => {
+            const elapsed = Math.floor((Date.now() - gameStartTime) / 1000);
+            const min = String(Math.floor(elapsed / 60)).padStart(2, '0');
+            const sec = String(elapsed % 60).padStart(2, '0');
+            document.getElementById("global-timer").textContent = `${min}:${sec}`;
+        }, 1000);
+    }
+
+    function startTaskTimer() {
+        if (taskTimerInterval) clearInterval(taskTimerInterval);
+        taskTimeLeft = 90;
+        updateTaskTimerUI();
+        taskTimerInterval = setInterval(() => {
+            taskTimeLeft--;
+            updateTaskTimerUI();
+            if (taskTimeLeft <= 0) {
+                clearInterval(taskTimerInterval);
+                alert("⏰ Час на завдання вийшов!");
+            }
+        }, 1000);
+    }
+
+    function updateTaskTimerUI() {
+        const min = String(Math.floor(taskTimeLeft / 60)).padStart(2, '0');
+        const sec = String(taskTimeLeft % 60).padStart(2, '0');
+        document.getElementById("task-timer").textContent = `${min}:${sec}`;
+        document.getElementById("timer-progress").style.width = `${(taskTimeLeft / 90) * 100}%`;
+    }
+
+    function pauseTaskTimer() {
+        const btn = document.getElementById("pause-btn");
+        if (taskTimerInterval) {
+            clearInterval(taskTimerInterval);
+            taskTimerInterval = null;
+            btn.innerHTML = `<i class="fa-solid fa-play"></i> ПРОДОВЖИТИ`;
+        } else {
+            startTaskTimer();
+            btn.innerHTML = `<i class="fa-solid fa-pause"></i> ПАУЗА`;
+        }
+    }
+
+    function createBoard() {
+        const board = document.getElementById("board");
+        board.innerHTML = "";
+        for (let i = 1; i <= 69; i++) {
+            const cell = document.createElement("div");
+            cell.className = "cell text-base sm:text-xl";
+            if (i === 69) {
+                cell.innerHTML = `<div class="text-center text-white font-black text-2xl sm:text-3xl">69<br><span class="text-xs">ФІНІШ</span></div>`;
+            } else {
+                cell.innerHTML = `<div class="text-center">${i}</div>`;
+            }
+            board.appendChild(cell);
+        }
+    }
+
+    function updateBoard() {
+        const cells = document.querySelectorAll("#board > div");
+        cells.forEach(c => c.querySelectorAll(".player-token").forEach(t => t.remove()));
+        players.forEach(p => {
+            if (p.position < 1) return;
+            const cell = cells[p.position - 1];
+            if (cell) {
+                const token = document.createElement("div");
+                token.className = `player-token text-${p.color}-400`;
+                token.innerHTML = p.emoji;
+                cell.appendChild(token);
+            }
+        });
+    }
+
+    function updatePositions() {
+        document.getElementById("pos1").textContent = players[0].position;
+        document.getElementById("pos2").textContent = players[1].position;
+    }
+
+    function updateCurrentTurn() {
+        const p = players[currentTurn];
+        document.getElementById("current-turn").innerHTML = 
+            `${p.emoji} <span class="text-${p.color}-400">${p.name}</span> <span class="ml-4 text-xs bg-white/10 px-4 py-1 rounded-3xl">ходить</span>`;
+    }
+
+    function rollDice() {
+        const dice = document.getElementById("dice-btn");
+        dice.style.transform = "rotate(720deg)";
+        setTimeout(() => {
+            dice.style.transform = "";
+            const roll = Math.floor(Math.random() * 6) + 1;
+            document.getElementById("roll-result").textContent = roll;
+
+            const player = players[currentTurn];
+            player.position = Math.min(player.position + roll, 69);
+
+            updatePositions();
+            updateBoard();
+
+            if (player.position >= 69) {
+                alert(`🎉 ${player.name} переміг(ла)! Дійшов до 69 🔥`);
+                return;
+            }
+
+            showTaskModal(player.position);
+            currentTurn = (currentTurn + 1) % 2;
+            updateCurrentTurn();
+        }, 650);
+    }
+
+    function showTaskModal(position) {
+        let pool = tasksDB.shared;
+        if (position % 7 === 0) pool = tasksDB.special;
+        else if (position % 5 === 0) pool = tasksDB.hot;
+        else if (position % 3 === 0) pool = tasksDB.forHer;
+        else if (position % 4 === 0) pool = tasksDB.forHim;
+
+        const task = pool[Math.floor(Math.random() * pool.length)];
+        lastTask = task;
+
+        document.getElementById("task-emoji").textContent = task.e;
+        document.getElementById("task-badge").innerHTML = 
+            position % 7 === 0 ? "🔥 СПЕЦІАЛЬНЕ" : 
+            position % 5 === 0 ? "🌋 ГАРЯЧЕ" : 
+            pool === tasksDB.forHer ? "💖 ДЛЯ НЕЇ" : 
+            pool === tasksDB.forHim ? "🍆 ДЛЯ НЬОГО" : "👫 СПІЛЬНЕ";
+        document.getElementById("task-text-main").textContent = task.t;
+        document.getElementById("task-hint").innerHTML = `Позиція <b>${position}</b> • Виконуйте з пристрастю ❤️`;
+
+        const modal = document.getElementById("task-modal");
+        modal.classList.remove("hidden");
+        modal.classList.add("flex");
+        startTaskTimer();
+    }
+
+    function hideTaskModal() {
+        const modal = document.getElementById("task-modal");
+        modal.classList.add("hidden");
+        modal.classList.remove("flex");
+        if (taskTimerInterval) clearInterval(taskTimerInterval);
+    }
+
+    function finishTask() {
+        hideTaskModal();
+        if (lastTask) {
+            document.getElementById("last-task-text").innerHTML = 
+                `<span class="text-pink-400 text-2xl">${lastTask.e}</span> ${lastTask.t}`;
+        }
+    }
+
+    function drawQuestionCard() {
+        const q = questionCards[Math.floor(Math.random() * questionCards.length)];
+        document.getElementById("question-text").textContent = q.q;
+        const container = document.getElementById("question-answers");
+        container.innerHTML = "";
+        q.a.forEach(ans => {
+            const div = document.createElement("div");
+            div.className = "bg-zinc-100 hover:bg-pink-100 p-5 rounded-3xl text-xl cursor-pointer transition-colors";
+            div.textContent = ans;
+            container.appendChild(div);
+        });
+        const modal = document.getElementById("question-modal");
+        modal.classList.remove("hidden");
+        modal.classList.add("flex");
+    }
+
+    function hideQuestionModal() {
+        const modal = document.getElementById("question-modal");
+        modal.classList.add("hidden");
+        modal.classList.remove("flex");
+    }
+
+    function showLastTask() {
+        if (lastTask) alert("Останнє завдання:\n" + lastTask.t);
+        else alert("Ще немає останнього завдання");
+    }
+
+    function showRules() {
+        document.getElementById("rules-modal").classList.remove("hidden");
+        document.getElementById("rules-modal").classList.add("flex");
+    }
+
+    function hideRules() {
+        const modal = document.getElementById("rules-modal");
+        modal.classList.add("hidden");
+        modal.classList.remove("flex");
+    }
+
+    function editNames() {
+        players[0].name = prompt("Ім'я першого гравця:", players[0].name) || players[0].name;
+        players[1].name = prompt("Ім'я другого гравця:", players[1].name) || players[1].name;
+        document.getElementById("p1-name").textContent = players[0].name;
+        document.getElementById("p2-name").textContent = players[1].name;
+    }
+
+    function restartGame() {
+        if (!confirm("Почати нову гру?")) return;
+        players[0].position = 0;
+        players[1].position = 0;
+        currentTurn = 0;
+        gameStartTime = Date.now();
+        createBoard();
+        updateBoard();
+        updatePositions();
+        updateCurrentTurn();
+        document.getElementById("last-task-text").innerHTML = "";
+        alert("🔥 Нова гра розпочата!");
+    }
+
+    function init() {
+        createBoard();
+        updateCurrentTurn();
+        updatePositions();
+        startGlobalTimer();
+        console.log("%c✅ Оральні Фантазії — повністю адаптивна версія завантажена! 💋", "color:#ff2d95;font-weight:900");
+    }
+
+    window.onload = init;
+</script>
+</body>
+</html>
